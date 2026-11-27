@@ -6,6 +6,7 @@ class Heartrate_Monitor:
         self.indexCounter = 0
         self.heartrate = 0
         self.fs = fs
+        self.readyForNewSample = False
 
     def getHeartrate(self, x, y):
         #Add the new sample
@@ -17,22 +18,18 @@ class Heartrate_Monitor:
         if self.cooldown > 0:
             self.cooldown -= 1
 
-        #if p0 < p1 > p2 then p1 is a local maximum (peak)
-        if self.cooldown == 0 and self.lopass < self.hipass and self.indexCounter > 0:
+        #if lopass crosses threshold then ready for new sample
+        if self.lopass < self.hipass:
+            self.readyForNewSample = True
 
-            #calculate heartrate
+        #if cooldown is 0 and ready for new sample and threshold crossed, detect heartbeat
+        if self.cooldown == 0 and self.readyForNewSample == True and self.lopass > self.hipass:
             self.heartrate = int(60.0 * self.fs / self.indexCounter)
-
-            #reset index counter
             self.indexCounter = 0
-
-            #cooldown limits heartrate to 220bpm for fs
             self.cooldown = int(self.fs / (220 / 60))
-
+            self.readyForNewSample = False
             return self.heartrate
 
-        else:
-            #if no peak detected then increment index counter
-            self.indexCounter += 1
-            #and return current heartrate
-            return self.heartrate
+        # Otherwise increment sample counter and return current heartrate
+        self.indexCounter += 1
+        return self.heartrate

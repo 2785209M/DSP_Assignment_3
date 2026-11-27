@@ -89,7 +89,7 @@ samplingRate = 150
 fs = samplingRate
 
 #Bandpass Filter for PPG
-fc = [0.5, 10] 
+fc = [0.5, 7] 
 fpython = [fc[0] / fs * 2, fc[1] / fs * 2] #Normalised to Nyquist
 
 sosBp = signal.butter(2, fpython, btype = 'bandpass', output = 'sos')
@@ -101,7 +101,7 @@ bandpassFilterStructures = [
 BandPassFilter = iir_chain(bandpassFilterStructures)
 
 # Lopass Filter for heartbeat detection
-fc = 0.5
+fc = 2
 fpython = fc / fs * 2 #Normalised to Nyquist
 
 sosLp = signal.butter(2, fpython, btype = 'lowpass', output = 'sos')
@@ -115,7 +115,7 @@ lowpassFilterStructures = [
 LowPassFilter = iir_chain(lowpassFilterStructures)
 
 # Hipass Filter for heartbeat detection
-fc = 5
+fc = 2
 fpython = fc / fs * 2 #Normalised to Nyquist
 
 sosHp = signal.butter(2, fpython, btype = 'highpass', output = 'sos')
