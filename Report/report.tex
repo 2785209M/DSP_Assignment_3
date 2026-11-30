@@ -40,11 +40,25 @@
 \subsection{Comparison}
 
 
-\section{Heartbeat Detection}
+\section{Heartrate Monitoring}
 
-\subsection{Peak Detection}
+The heartrate\_monitor class stores 3 distinct samples at any given time: p0, p1, and p2.
+p0 is the oldest, p1 is the central (the one which will be tested to be a peak), and p2 is the newest.
+Every time the getheartrate function is called, these values are updated and the indexCounter is incremented.
 
-\subsection{BPM calculation}
+There are 2 criteria p1 has to meet to be considered a peak: It must be greater than p0 and p2, and it must be above the minimum peak detection threshold.
+Once a valid peak is detected, there are two further criteria before BPM can be calculated: this peak cannot be the first peak, and the indexCounter needs to be within the minimum and maximum interval boundaries. 
+
+Once all criteria are satisfied, the running interval sum and the circular buffer are updated with the newest interval.
+buf\_index keeps track of which index in the buffer is being modified, and wraps around to zero when the end of the buffer is reached.
+buf\_count keeps track of how many slots in the buffer are currently filled, so empty slots don't affect initial calculations.
+Finally, the average interval of all the samples in the buffer is calculated, and this is used to calculate the average Beats Per Minute over the last n samples (where n is the length of the buffer):
+
+\begin{equation}
+    \bar{n} = \frac{1}{N} \sum_{i=1}^{N} n_i, \quad \text{BPM} = \frac{60 f_s}{\bar{n}}
+\end{equation}
+
+
 
 \newpage
 \onecolumn
