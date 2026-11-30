@@ -18,7 +18,7 @@ import time
 # see LICENSE file.
 
 class Heartrate_Monitor:
-    def __init__(self, fs, window_size = 5, min_peak_height = 0.005):
+    def __init__(self, fs, window_size = 5, min_peak_height = 0.005, reset_time = 3):
         self.p0 = 0
         self.p1 = 0
         self.p2 = 0
@@ -32,6 +32,9 @@ class Heartrate_Monitor:
         self.min_peak_height = min_peak_height
         self.min_interval = int(fs * 60 / 220)
         self.max_interval = int(fs * 60 / 40)
+
+        # Number of iterations to wait before resetting the buffer
+        self.reset_samples = int(reset_time * fs)
 
         # Circular Buffer for inter-beat intervals
         self.window_size = window_size
@@ -60,24 +63,38 @@ class Heartrate_Monitor:
                 self.has_first_peak = True
 
             elif self.min_interval <= self.indexCounter <= self.max_interval:
-                # overwrite oldeset slot and update running sum in O(1)
+                # Update running sum with new interval time
                 self.interval_sum -= self.interval_buffer[self.buf_index]
-                self.interval_buffer[self.buf_index] = self.indexCounter
                 self.interval_sum += self.indexCounter
+                # Replace the oldest value in the buffer with the newest
+                self.interval_buffer[self.buf_index] = self.indexCounter
+                
 
+                # If buf_index = window_size, wrap back around to zero
                 self.buf_index = (self.buf_index + 1) % self.window_size
+                # buf_count keeps track of how many slots in the buffer have been filled
                 if self.buf_count < self.window_size:
                     self.buf_count += 1
 
-                #calculate heartrate
-                valid = sorted(self.interval_buffer[:self.buf_count])
-                average_interval = valid[self.buf_count // 2]
+                # Calculate the average from the last 5 samples
+                average_interval = self.interval_sum / self.buf_count
+                # calculate heartrate using the average
                 self.heartrate = int(round(60.0 * self.fs / average_interval))
 
             #reset index counter
             self.indexCounter = 0
             #cooldown limits heartrate to 220bpm for fs
             self.cooldown = self.min_interval
+
+        # Reset everything
+        if self.indexCounter > self.reset_samples:
+            self.heartrate = 0
+            self.buf_count = 0
+            self.buf_index = 0
+            self.interval_sum = 0
+            self.has_first_peak = False
+            self.interval_buffer = [0] * self.window_size
+            self.indexCounter = 0
 
         #and return current heartrate
         return self.heartrate
@@ -120,7 +137,7 @@ class RealtimePlotWindow:
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
 
-        # Update the title on the GUI thread
+        # Update the title on the GUI thread and update the realtime LCD display
         if(self.hasBPM):
             bpm_text = f"{self.current_bpm} BPM" if self.current_bpm > 0 else "-- BPM"
             self.ax.set_title(f"{self.base_title} | {bpm_text}")

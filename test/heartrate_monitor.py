@@ -3,10 +3,12 @@ class Heartrate_Monitor:
         self.p0 = 0
         self.p1 = 0
         self.p2 = 0
+        self.fs = fs
+
         self.cooldown = 0
         self.indexCounter = 0
         self.heartrate = 0
-        self.fs = fs
+        
 
     def getHeartrate(self, x):
         #Add the new sample
@@ -38,8 +40,3 @@ class Heartrate_Monitor:
             self.indexCounter += 1
             #and return current heartrate
             return self.heartrate
-
-
-            
-
-        
