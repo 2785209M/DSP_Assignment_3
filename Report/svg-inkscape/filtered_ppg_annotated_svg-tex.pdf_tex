@@ -54,10 +54,12 @@
     \lineheight{1}%
     \setlength\tabcolsep{0pt}%
     \put(0,0){\includegraphics[width=\unitlength,page=1]{filtered_ppg_annotated_svg-tex.pdf}}%
-    \put(0.28795011,0.29826178){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Systolic upslope\end{tabular}}}}%
+    \put(0.27209963,0.21900946){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Systolic upslope\end{tabular}}}}%
     \put(0.37248589,0.60998761){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Systolic Peak\end{tabular}}}}%
     \put(0.49532703,0.19787554){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Dicrotic Notch\end{tabular}}}}%
     \put(0.60892199,0.32600013){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Diastolic Peak\end{tabular}}}}%
-    \put(0.73704655,0.26259827){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Diastolic Decay\end{tabular}}}}%
+    \put(0.72251699,0.26391914){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Diastolic Decay\end{tabular}}}}%
+    \put(0,0){\includegraphics[width=\unitlength,page=2]{filtered_ppg_annotated_svg-tex.pdf}}%
+    \put(0.46758868,0.45676643){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Systolic Decay\end{tabular}}}}%
   \end{picture}%
 \endgroup%

@@ -196,6 +196,9 @@ fig.tight_layout()
 ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
 
 def onKeyPress(event):
+    if event.key == "r":
+        # Save raw PPG samples
+        realtimePlotWindow.saveSegment(n_samples=500, filename="raw_ppg.npy")
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
         realtimePlotWindowFiltered.saveSegment(n_samples=500, filename="ppg_template.npy")

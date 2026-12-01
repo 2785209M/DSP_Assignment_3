@@ -744,14 +744,14 @@
   <text
      xml:space="preserve"
      style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
-     x="132.68741"
-     y="208.16098"
+     x="125.38351"
+     y="244.68045"
      id="text73"><tspan
        sodipodi:role="line"
        id="tspan73"
        style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8px;font-family:sans-serif;-inkscape-font-specification:sans-serif;fill:#be0700;fill-opacity:1;stroke-width:0;stroke-dasharray:none"
-       x="132.68741"
-       y="208.16098">Systolic upslope</tspan></text>
+       x="125.38351"
+       y="244.68045">Systolic upslope</tspan></text>
   <text
      xml:space="preserve"
      style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
@@ -788,12 +788,30 @@
   <text
      xml:space="preserve"
      style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
-     x="339.63104"
-     y="224.59473"
+     x="332.93582"
+     y="223.98607"
      id="text78"><tspan
        sodipodi:role="line"
        id="tspan78"
-       style="stroke-width:0;stroke-dasharray:none;fill:#be0700;fill-opacity:1;font-size:8px;-inkscape-font-specification:sans-serif;font-family:sans-serif;font-weight:normal;font-style:normal;font-stretch:normal;font-variant:normal"
-       x="339.63104"
-       y="224.59473">Diastolic Decay</tspan></text>
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8px;font-family:sans-serif;-inkscape-font-specification:sans-serif;fill:#be0700;fill-opacity:1;stroke-width:0;stroke-dasharray:none"
+       x="332.93582"
+       y="223.98607">Diastolic Decay</tspan></text>
+  <ellipse
+     style="fill:#be0700;fill-opacity:0;stroke:#cc0000;stroke-width:0.912954;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+     id="path83"
+     cx="186.24928"
+     cy="144.25191"
+     rx="24.948496"
+     ry="49.903465" />
+  <text
+     xml:space="preserve"
+     style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:8.00002px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+     x="215.46486"
+     y="135.12204"
+     id="text83"><tspan
+       sodipodi:role="line"
+       id="tspan83"
+       style="fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
+       x="215.46486"
+       y="135.12204">Systolic Decay</tspan></text>
 </svg>

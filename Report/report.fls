@@ -1,9 +1,9 @@
-PWD /home/ewans/DSP/DSP_Assignment_3/Report
+PWD /home/james/DSP/dsp_assignment_3/Report
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/ewans/DSP/DSP_Assignment_3/Report/report.tex
+INPUT /home/james/DSP/dsp_assignment_3/Report/report.tex
 OUTPUT report.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
@@ -115,8 +115,8 @@ INPUT /usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsyssoftpath.c
 INPUT /usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex
 INPUT /usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex
 INPUT /usr/share/texlive/texmf-dist/tex/generic/pgf/systemlayer/pgfsysprotocol.code.tex
-INPUT /usr/share/texlive/texmf-dist/tex/latex/minted/minted.sty
-INPUT /usr/share/texlive/texmf-dist/tex/latex/minted/minted.sty
+INPUT /usr/share/texlive/texmf-dist/tex/latex/minted/minted2.sty
+INPUT /usr/share/texlive/texmf-dist/tex/latex/minted/minted2.sty
 INPUT /usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 INPUT /usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 INPUT /usr/share/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
@@ -223,6 +223,8 @@ INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
+INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
+INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT /var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map
