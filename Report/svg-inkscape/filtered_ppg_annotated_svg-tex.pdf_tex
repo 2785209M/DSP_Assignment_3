@@ -61,5 +61,7 @@
     \put(0.72251699,0.26391914){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Diastolic Decay\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=2]{filtered_ppg_annotated_svg-tex.pdf}}%
     \put(0.46758868,0.45676643){\color[rgb]{0.74509804,0.02745098,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Systolic Decay\end{tabular}}}}%
+    \put(0.43456681,0.01955787){\color[rgb]{0,0,0}\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Sample index\end{tabular}}}}%
+    \put(0.04067405,0.29027576){\color[rgb]{0,0,0}\rotatebox{89.49405309}{\makebox(0,0)[lt]{\lineheight{1.25}\smash{\begin{tabular}[t]{l}Amplitude (a.u)\end{tabular}}}}}%
   \end{picture}%
 \endgroup%

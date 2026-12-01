@@ -26,8 +26,8 @@
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="pt"
      inkscape:zoom="1.2322195"
-     inkscape:cx="287.28648"
-     inkscape:cy="218.71104"
+     inkscape:cx="286.47493"
+     inkscape:cy="218.30526"
      inkscape:window-width="1196"
      inkscape:window-height="991"
      inkscape:window-x="26"
@@ -814,4 +814,27 @@
        style="fill:#be0700;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
        x="215.46486"
        y="135.12204">Systolic Decay</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:12px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel"
+     x="200.24838"
+     y="336.58774"
+     id="text1"><tspan
+       sodipodi:role="line"
+       style="font-size:12px;fill:#000000;fill-opacity:1;stroke-width:0"
+       x="200.24838"
+       y="336.58774"
+       id="tspan2">Sample index</tspan></text>
+  <text
+     xml:space="preserve"
+     style="font-size:12px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel"
+     x="-212.28462"
+     y="20.609358"
+     id="text3"
+     transform="matrix(0.00882898,-0.99980873,1.000364,-0.01955813,0,0)"><tspan
+       sodipodi:role="line"
+       id="tspan3"
+       style="stroke-width:0"
+       x="-212.28462"
+       y="20.609358">Amplitude (a.u)</tspan></text>
 </svg>
