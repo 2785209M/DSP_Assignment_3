@@ -1,0 +1,83 @@
+\documentclass[8pt]{extarticle}
+\usepackage[margin=0.2in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{svg}
+\usepackage{minted2}
+\usepackage{pdfpages}
+\usepackage{float}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em} % optional, keeps paragraphs visually separated
+
+\title{Digital Signal Processing \\ IIR Filtering Assignment \\ Applying a Real-time Infinite Impulse Response Filter to a Photoplethysmogram}
+\author{2785209M \& 2664680S}
+\date{}
+
+\begin{document}
+\twocolumn[\maketitle]
+
+
+\section{Plotting the PPG}
+
+\subsection{Structure of a PPG}
+\includesvg[width = \columnwidth]{filtered_ppg_annotated.svg}
+
+\subsection{Sources of Noise in the PPG}
+
+
+\section{Generating the IIR Coefficients}
+
+\subsection{Butterworth Filter}
+
+
+\section{Real-time Filtering}
+
+\subsection{Fixed-point Direct Form 1 Filter}
+
+\subsection{Floating-point Direct Form 2 Filter}
+
+\subsection{Comparison}
+
+
+\section{Heartrate Monitoring}
+
+The heartrate\_monitor class stores 3 distinct samples at any given time: p0, p1, and p2.
+p0 is the oldest, p1 is the central (the one which will be tested to be a peak), and p2 is the newest.
+Every time the getheartrate function is called, these values are updated and the indexCounter is incremented.
+
+There are 2 criteria p1 has to meet to be considered a peak: It must be greater than p0 and p2, and it must be above the minimum peak detection threshold.
+Once a valid peak is detected, there are two further criteria before BPM can be calculated: this peak cannot be the first peak, and the indexCounter needs to be within the minimum and maximum interval boundaries. 
+
+If all criteria are satisfied, the running interval sum and the circular buffer will be updated with the newest peak-to-peak interval (the current value of indexCounter).
+
+buf\_index keeps track of which slot in the buffer is being modified, and wraps around to zero when the end of the buffer is reached.
+buf\_count keeps track of how many slots in the buffer are currently filled, so empty slots don't affect initial calculations.
+
+Finally, the average interval of all the samples in the buffer will be calculated. This is used to calculate the average Beats Per Minute over the last n samples (where n is the length of the buffer):
+
+\begin{equation}
+    \bar{n} = \frac{1}{N} \sum_{i=1}^{N} n_i, \quad \text{BPM} = \frac{60 f_s}{\bar{n}}
+\end{equation}
+
+
+
+\newpage
+\onecolumn
+\section{Appendix}
+
+\subsection{PPG Plotting}
+\begin{minted}{python}
+
+\end{minted}
+
+
+\subsection{IIR Filter Implementation}
+\begin{minted}{python}
+
+\end{minted}
+
+
+\subsection{Heartbeat detection}
+
+\end{document}
