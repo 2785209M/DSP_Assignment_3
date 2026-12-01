@@ -107,16 +107,20 @@ PORT = Arduino.AUTODETECT
 # Creates a scrolling data display
 class RealtimePlotWindow:
 
-    def __init__(self, ax, axisLimits, title="Signal", hasBPM = False):
+    def __init__(self, ax, axisLimits, fs = 150, title="Signal", hasBPM = False):
         self.lcd_counter = 0
+        self.fs = fs
+        self.time_axis = np.arange(500) / self.fs
+
         # create a plot window
         self.ax = ax
         # that's our plotbuffer
         self.plotbuffer = np.zeros(500)
         # create an empty line
-        self.line, = self.ax.plot(self.plotbuffer)
+        self.line, = self.ax.plot(self.time_axis, self.plotbuffer)
         # axis
         self.ax.set_ylim(axisLimits[0], axisLimits[1])
+        self.ax.set_ylabel("Amplitude (a.u.)")
         self.base_title = title
         # initialize bpm to 0
         self.current_bpm = 0
@@ -137,7 +141,8 @@ class RealtimePlotWindow:
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
 
-        # Update the title on the GUI thread and update the realtime LCD display
+        # If this plot has BPM, set the BPM and send data to the LCD Screen
+        # Otherwise, just set the title
         if(self.hasBPM):
             bpm_text = f"{self.current_bpm} BPM" if self.current_bpm > 0 else "-- BPM"
             self.ax.set_title(f"{self.base_title} | {bpm_text}")
@@ -187,6 +192,8 @@ realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], title="Raw PPG")
 realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], title = "PPG bandpass filtered 0.5-7Hz")
 realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], title = "heartrate (Lowpass)", hasBPM=True)
 
+axes[-1].set_xlabel("Time (s)")
+fig.tight_layout()
 all_plots = [realtimePlotWindow, realtimePlotWindowFiltered, realtimePlotWindowheartrate]
 
 def update_all(frame):
@@ -199,14 +206,18 @@ def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
         realtimePlotWindow.saveSegment(n_samples=500, filename="raw_ppg.npy")
+    if event.key == "p":
+        filename = f"ppg_snapshot_{int(time.time())}.png"
+        fig.savefig(filename, dpi=300, bbox_inches="tight")
+        print(f"Saved plot snapshot to {filename}")
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
         realtimePlotWindowFiltered.saveSegment(n_samples=500, filename="ppg_template.npy")
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
-# sampling rate: 150Hz
-samplingRate = 150
+# sampling rate: 200Hz
+samplingRate = 200
 
 # Define Filters
 fs = samplingRate
