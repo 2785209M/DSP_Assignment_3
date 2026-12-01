@@ -25,7 +25,9 @@ and calculating the BPM of the user.
 A PPG is an optically obtained signal that detects the change in volume of blood in the arteries and arterioles. This change in volume
 is due to the heart pumping blood to the periphery on each cardiac cycle. We can detect this volumetric change by illuminating one side 
 of the skin (typically the finger) with a red LED, and measuring the amount of light transmitted to a phototransistor on the other side. A 
-diagram of the setup is shown below:
+circuit diagram of the setup is shown below:
+
+Maybe will also insert an image of the physical setup here
 
 \includesvg[width = \columnwidth]{PPG_circuit.drawio.svg}
 
@@ -82,7 +84,7 @@ Finally, the average interval of all the samples in the buffer will be calculate
     \bar{n} = \frac{1}{N} \sum_{i=1}^{N} n_i, \quad \text{BPM} = \frac{60 f_s}{\bar{n}}
 \end{equation}
 
-
+\section{Critical analysis, were we successful}
 
 \newpage
 \onecolumn
