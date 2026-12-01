@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1796125119.94384 "/home/ewans/DSP/DSP_Assignment_3/Report/report.tex" "report.pdf" "report" 1796125120.70695 0
+["pdflatex"] 1796128280.65843 "/home/ewans/DSP/DSP_Assignment_3/Report/report.tex" "report.pdf" "report" 1796128281.45956 0
   "/etc/texmf/web2c/texmf.cnf" 1793895872.05209 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/ewans/DSP/DSP_Assignment_3/Report/report.tex" 1796125119.67025 3337 28acda4e07baf9f467942fe8165a425b ""
+  "/home/ewans/DSP/DSP_Assignment_3/Report/report.tex" 1796128280.36941 3599 b9af12950cc4a1fcd6726e970e35ce08 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -102,11 +102,14 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1793895898.86033 128028 f533b797fba58d231669ea19e894e23e ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793895931 6800794 966227e4f018755cf423ea0d76cc91fb ""
+  "PPG_circuit.drawio.svg" 1796127846.87229 35428 1d28e16d7e9278251afeffc9f3e779a1 ""
   "_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex" 1796121808.33026 54 528153b3b4abde6991cec2369605cd68 ""
   "_minted-report/default.pygstyle" 1796121808.33026 6428 74aba51736a5bc6590f8f7dd413c6f27 ""
   "filtered_ppg_annotated.svg" 1796121808.33026 36013 e5f4fe6733789b2750c018adbab4c918 ""
-  "report.aux" 1796125120.62225 1918 4739ed3b9c47f550a4375d462ec29ecf "pdflatex"
-  "report.tex" 1796125119.67025 3337 28acda4e07baf9f467942fe8165a425b ""
+  "report.aux" 1796128281.37039 1918 5c507299743625bba6a8e39126f78ff2 "pdflatex"
+  "report.tex" 1796128280.36941 3599 b9af12950cc4a1fcd6726e970e35ce08 ""
+  "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf" 1796127868.82318 3862 2d13a4b5208ca565cb29492421294b47 ""
+  "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex" 1796127868.82318 3612 9ee6b33a2b1aed9f584e8e42e9a62278 ""
   "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf" 1796121808.33426 13240 79aa7b2fabcca9193c090518d48bc643 ""
   "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex" 1796121808.33426 2933 aed441b235906eaf2282d88d3a07f32c ""
   (generated)

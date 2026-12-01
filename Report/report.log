@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.5)  1 DEC 2026 11:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.5)  1 DEC 2026 12:31
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -471,9 +471,47 @@ Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
 )
 Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
 ))
-Package svg Info: Last page of `./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf' is 1 on input line 31.
+Package svg Info: Last page of `./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf' is 7 on input line 30.
+ (./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=5, page=1, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 1>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page1 used on input line 56.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=6, page=2, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 2>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page2 used on input line 58.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=7, page=3, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 3>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page3 used on input line 60.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=8, page=4, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 4>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page4 used on input line 62.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=9, page=5, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 5>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page5 used on input line 64.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=10, page=6, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 6>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page6 used on input line 66.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+<./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, id=11, page=7, 233.7468pt x 176.91093pt>
+File: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf Graphic file (type pdf)
+<use ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf, page 7>
+Package pdftex.def Info: ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf , page7 used on input line 68.
+(pdftex.def)             Requested size: 287.69373pt x 217.76381pt.
+)
+Package svg Info: Last page of `./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf' is 1 on input line 36.
  (./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
-<./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf, id=5, page=1, 462.52798pt x 346.89601pt>
+<./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf, id=13, page=1, 462.52798pt x 346.89601pt>
 File: ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf Graphic file (type pdf)
 <use ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf, page 1>
 Package pdftex.def Info: ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf , page1 used on input line 56.
@@ -481,7 +519,28 @@ Package pdftex.def Info: ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf , pag
 ) [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}
 
 
- <./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf>]
+ <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+> <./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
+
+pdfTeX warning: pdflatex (file ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf): PDF inclusion: multiple pdfs with page group included in a single page
+>]
 \openout4 = `report.pyg'.
 
  (./_minted-report/default.pygstyle) (./_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex)
@@ -498,18 +557,18 @@ runsystem(rm report.pyg)...executed.
 
  ) 
 Here is how much of TeX's memory you used:
- 9818 strings out of 476182
- 190847 string characters out of 5795595
- 1935975 words of memory out of 5000000
- 31612 multiletter control sequences out of 15000+600000
+ 9852 strings out of 476182
+ 192752 string characters out of 5795595
+ 1939975 words of memory out of 5000000
+ 31643 multiletter control sequences out of 15000+600000
  562178 words of font info for 51 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 94i,12n,93p,364b,384s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 94i,13n,93p,364b,400s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb>
-Output written on report.pdf (2 pages, 111069 bytes).
+Output written on report.pdf (2 pages, 115793 bytes).
 PDF statistics:
- 61 PDF objects out of 1000 (max. 8388607)
- 37 compressed objects within 1 object stream
+ 70 PDF objects out of 1000 (max. 8388607)
+ 38 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 23 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 63 words of extra memory for PDF output out of 10000 (max. 10000000)
 
