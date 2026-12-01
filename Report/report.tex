@@ -3,7 +3,7 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{svg}
-\usepackage{minted2}
+\usepackage{minted}
 \usepackage{pdfpages}
 \usepackage{float}
 
@@ -18,10 +18,21 @@
 \twocolumn[\maketitle]
 
 
-\section{Plotting the PPG}
+\section{Photoplethysmogram (PPG)}
+The real time measurement problem that we aim to address is that of obtaining a clean photoplethysmogram (PPG) waveform
+and calculating the BPM of the user.
+
+A PPG is an optically obtained signal that detects the change in volume of blood in the arteries and arterioles. This change in volume
+is due to the heart pumping blood to the periphery on each cardiac cycle. We can detect this volumetric change by illuminating one side 
+of the skin (typically the finger) with a red LED, and measuring the amount of light transmitted to a photodiode on the other side. A 
+diagram of the setup is shown below:
 
 \subsection{Structure of a PPG}
 \includesvg[width = \columnwidth]{filtered_ppg_annotated.svg}
+
+We gonna need some units on this again
+
+The above diagram shows the annotated structure of a clean PPG waveform.
 
 \subsection{Sources of Noise in the PPG}
 
