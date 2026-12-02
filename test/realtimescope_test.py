@@ -217,7 +217,7 @@ def onKeyPress(event):
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
 # sampling rate: 200Hz
-samplingRate = 200
+samplingRate = 1000
 
 # Define Filters
 fs = samplingRate
