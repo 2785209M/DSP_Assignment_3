@@ -1,7 +1,13 @@
 # Fdb version 4
+<<<<<<< HEAD
 ["pdflatex"] 1796229080.2526 "/home/ewan/Documents/DSP/DSP_Assignment_3/Report/report.tex" "report.pdf" "report" 1796229080.81253 0
   "/etc/texmf/web2c/texmf.cnf" 1796225665.59786 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/ewan/Documents/DSP/DSP_Assignment_3/Report/report.tex" 1796229079.44363 6793 24275cbb37b0e870168c3d86677cd28e ""
+=======
+["pdflatex"] 1796228914.83177 "/home/james/DSP/dsp_assignment_3/Report/report.tex" "report.pdf" "report" 1796228915.17438 0
+  "/etc/texmf/web2c/texmf.cnf" 1790687445.17386 475 c0e671620eb5563b2130f56340a5fde8 ""
+  "/home/james/DSP/dsp_assignment_3/Report/report.tex" 1796228914.58866 5872 0629d0237c1704d2a0fe94d0b83c92b1 ""
+>>>>>>> 1f69e6a593ce3c6c37225e2521d0a5ca24777fee
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -100,6 +106,7 @@
   "/usr/share/texlive/texmf-dist/tex/latex/xcolor/xcolor.sty" 1727642399 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1769369718 41603 27f93b3067076450172040dcd57ca8b3 ""
   "/usr/share/texmf/web2c/texmf.cnf" 1769369718 41603 27f93b3067076450172040dcd57ca8b3 ""
+<<<<<<< HEAD
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1796225677 165211 6b08d096f3d0fe5ff6b266061a2b45e0 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1796225719 2265655 0c9194c513b26ce9ed83ebd1b80e3220 ""
   "PPG_circuit.drawio.svg" 1796208215.31716 35428 1d28e16d7e9278251afeffc9f3e779a1 ""
@@ -112,6 +119,20 @@
   "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex" 1796208215.31947 3612 9ee6b33a2b1aed9f584e8e42e9a62278 ""
   "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf" 1796211268.73971 13784 b4843a41b84e66dffc0035c861904b65 ""
   "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex" 1796211268.73982 3518 2c1616ced05c8f3b509033ab82998e92 ""
+=======
+  "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1792354794 128227 ed67923a37f7748d267799454bc1f95b ""
+  "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1792354803 2236302 367db42b8977bbe0db424bb6945f8cd8 ""
+  "PPG_circuit.drawio.svg" 1796152179.58872 35428 1d28e16d7e9278251afeffc9f3e779a1 ""
+  "_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex" 1795803700.11423 54 528153b3b4abde6991cec2369605cd68 ""
+  "_minted-report/default.pygstyle" 1795803700.04465 6428 74aba51736a5bc6590f8f7dd413c6f27 ""
+  "filtered_ppg_annotated.svg" 1796209814.11157 37980 41228ade59ede12f993d0c94292a237f ""
+  "report.aux" 1796228915.12516 2472 c4e0e71bae020c3df69d2eadb73c08b7 "pdflatex"
+  "report.tex" 1796228914.58866 5872 0629d0237c1704d2a0fe94d0b83c92b1 ""
+  "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf" 1796152179.59066 3862 2d13a4b5208ca565cb29492421294b47 ""
+  "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex" 1796152179.59073 3612 9ee6b33a2b1aed9f584e8e42e9a62278 ""
+  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf" 1796209818.81236 13784 b4843a41b84e66dffc0035c861904b65 ""
+  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex" 1796209818.81252 3518 2c1616ced05c8f3b509033ab82998e92 ""
+>>>>>>> 1f69e6a593ce3c6c37225e2521d0a5ca24777fee
   (generated)
   "report.aux"
   "report.log"
