@@ -107,15 +107,16 @@ PORT = Arduino.AUTODETECT
 # Creates a scrolling data display
 class RealtimePlotWindow:
 
-    def __init__(self, ax, axisLimits, fs = 150, title="Signal", hasBPM = False):
+    def __init__(self, ax, axisLimits, fs = 150,  buffer_size = 2000, title="Signal", hasBPM = False):
         self.lcd_counter = 0
         self.fs = fs
-        self.time_axis = np.arange(500) / self.fs
+        self.buffer_size = buffer_size
+        self.time_axis = np.arange(self.buffer_size) / self.fs
 
         # create a plot window
         self.ax = ax
         # that's our plotbuffer
-        self.plotbuffer = np.zeros(500)
+        self.plotbuffer = np.zeros(self.buffer_size)
         # create an empty line
         self.line, = self.ax.plot(self.time_axis, self.plotbuffer)
         # axis
@@ -136,7 +137,7 @@ class RealtimePlotWindow:
         # add new data to the buffer
         self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)
         # only keep the 500 newest ones and discard the old ones
-        self.plotbuffer = self.plotbuffer[-500:]
+        self.plotbuffer = self.plotbuffer[-self.buffer_size:]
         self.ringbuffer = []
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
@@ -172,10 +173,10 @@ class RealtimePlotWindow:
         self.ringbuffer.append(v)
 
     # saves the last n_samples (default 150 = 0.75s at 200Hz) from plotbuffer
-    def saveSegment(self, n_samples=500, filename="ppg_template.npy"):
+    def saveSegment(self, n_samples=2000, filename="ppg_template.npy"):
         # Flush any pending ringbuffer samples first so we have the newest data
         if self.ringbuffer:
-            self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-500:]
+            self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-self.buffer_size:]
             self.ringbuffer = []
         segment = self.plotbuffer[-n_samples:].copy()
         np.save(filename, segment)
@@ -190,9 +191,9 @@ fig, axes = plt.subplots(3, 1, figsize=(10,  6), sharex = True)
 axes = np.atleast_1d(axes)
 
 # To plot more channels just create more instances and add callback handlers below
-realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], title="Raw PPG")
-realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], title = "PPG bandpass filtered 0.5-7Hz")
-realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], title = "heartrate (Lowpass)", hasBPM=True)
+realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], fs=samplingRate ,title="Raw PPG")
+realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], fs=samplingRate, title = "PPG bandpass filtered 0.5-7Hz")
+realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], fs=samplingRate, title = "heartrate (Lowpass)", hasBPM=True)
 
 axes[-1].set_xlabel("Time (s)")
 fig.tight_layout()
@@ -207,14 +208,14 @@ ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=Fa
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
-        realtimePlotWindow.saveSegment(n_samples=2000, filename=f"raw_ppg.npy{samplingRate}")
+        realtimePlotWindow.saveSegment(n_samples=2000, filename=f"raw_ppg_{samplingRate}.npy")
     if event.key == "p":
         filename = f"ppg_snapshot_{int(time.time())}.png"
         fig.savefig(filename, dpi=300, bbox_inches="tight")
         print(f"Saved plot snapshot to {filename}")
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
-        realtimePlotWindowFiltered.saveSegment(n_samples=500, filename=f"ppg_template.npy{samplingRate}")
+        realtimePlotWindowFiltered.saveSegment(n_samples=2000, filename=f"ppg_template_{samplingRate}.npy")
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
