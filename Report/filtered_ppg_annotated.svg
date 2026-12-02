@@ -828,13 +828,13 @@
   <text
      xml:space="preserve"
      style="font-size:12px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel"
-     x="-212.28462"
-     y="20.609358"
+     x="-245.76108"
+     y="20.296377"
      id="text3"
-     transform="matrix(0.00882898,-0.99980873,1.000364,-0.01955813,0,0)"><tspan
+     transform="matrix(0.00882898,-0.99980874,1.000364,-0.01955813,0,0)"><tspan
        sodipodi:role="line"
        id="tspan3"
        style="stroke-width:0"
-       x="-212.28462"
-       y="20.609358">Amplitude (a.u)</tspan></text>
+       x="-245.76108"
+       y="20.296377">Amplitude (0.01 = 50mV)</tspan></text>
 </svg>

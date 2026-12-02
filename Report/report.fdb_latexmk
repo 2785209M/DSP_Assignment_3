@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1796228914.83177 "/home/james/DSP/dsp_assignment_3/Report/report.tex" "report.pdf" "report" 1796228915.17438 0
+["pdflatex"] 1796229631.45811 "/home/james/DSP/dsp_assignment_3/Report/report.tex" "report.pdf" "report" 1796229631.80275 0
   "/etc/texmf/web2c/texmf.cnf" 1790687445.17386 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/james/DSP/dsp_assignment_3/Report/report.tex" 1796228914.58866 5872 0629d0237c1704d2a0fe94d0b83c92b1 ""
+  "/home/james/DSP/dsp_assignment_3/Report/report.tex" 1796229630.9355 5798 4e904f1102e7b33961f63a8f5062c99f ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -105,13 +105,13 @@
   "PPG_circuit.drawio.svg" 1796152179.58872 35428 1d28e16d7e9278251afeffc9f3e779a1 ""
   "_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex" 1795803700.11423 54 528153b3b4abde6991cec2369605cd68 ""
   "_minted-report/default.pygstyle" 1795803700.04465 6428 74aba51736a5bc6590f8f7dd413c6f27 ""
-  "filtered_ppg_annotated.svg" 1796209814.11157 37980 41228ade59ede12f993d0c94292a237f ""
-  "report.aux" 1796228915.12516 2472 c4e0e71bae020c3df69d2eadb73c08b7 "pdflatex"
-  "report.tex" 1796228914.58866 5872 0629d0237c1704d2a0fe94d0b83c92b1 ""
+  "filtered_ppg_annotated.svg" 1796229592.43551 37988 8a6c3d4e757c671b2c83493fd936fb3e ""
+  "report.aux" 1796229631.75075 2472 a3f316ad6491c7152ab51418f5e12602 "pdflatex"
+  "report.tex" 1796229630.9355 5798 4e904f1102e7b33961f63a8f5062c99f ""
   "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf" 1796152179.59066 3862 2d13a4b5208ca565cb29492421294b47 ""
   "svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex" 1796152179.59073 3612 9ee6b33a2b1aed9f584e8e42e9a62278 ""
-  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf" 1796209818.81236 13784 b4843a41b84e66dffc0035c861904b65 ""
-  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex" 1796209818.81252 3518 2c1616ced05c8f3b509033ab82998e92 ""
+  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf" 1796229597.08901 13785 9f7313ffb878521fbbf577e2dbc4a911 ""
+  "svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex" 1796229597.08918 3526 33c8067bdb2d36d95da67aef694d0f0f ""
   (generated)
   "report.aux"
   "report.log"
