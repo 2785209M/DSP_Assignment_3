@@ -182,6 +182,8 @@ class RealtimePlotWindow:
         np.savetxt(filename.replace(".npy", ".csv"), segment, delimiter=",")
         print(f"Saved {len(segment)} samples to {filename} and .csv")
 
+# sampling rate: 200Hz
+samplingRate = 1000
 
 # Create an instance of an animated scrolling window
 fig, axes = plt.subplots(3, 1, figsize=(10,  6), sharex = True)
@@ -205,19 +207,16 @@ ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=Fa
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
-        realtimePlotWindow.saveSegment(n_samples=500, filename="raw_ppg.npy")
+        realtimePlotWindow.saveSegment(n_samples=500, filename=f"raw_ppg.npy{samplingRate}")
     if event.key == "p":
         filename = f"ppg_snapshot_{int(time.time())}.png"
         fig.savefig(filename, dpi=300, bbox_inches="tight")
         print(f"Saved plot snapshot to {filename}")
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
-        realtimePlotWindowFiltered.saveSegment(n_samples=500, filename="ppg_template.npy")
+        realtimePlotWindowFiltered.saveSegment(n_samples=500, filename=f"ppg_template.npy{samplingRate}")
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
-
-# sampling rate: 200Hz
-samplingRate = 1000
 
 # Define Filters
 fs = samplingRate
