@@ -56,7 +56,12 @@ will therefore use a bandpass filter with a range of 0.5 to 7Hz to remove all of
 
 \section{Generating the IIR Coefficients}
 The IIR coefficients will be generated using python's high level design command 'butter' for a butterworth filter. A 2nd order filter was selected
-as the roll off is adequately steep for this purpose.
+as the roll off is adequately steep for this purpose. A higher order filter would therefore be adding extra processing time for a very minor improvement
+to the frequency response.
+
+The filter cutoffs 0.5 and 7 first need to be normalised to nyquist of the sampling frequency before being passed to the 'butter' function. This is done
+by dividing by the sampling frequency and then multiplying by 2. The output was also set to be 'sos' which means the function returns an array of
+second order structures which allows us to easily turn the coefficients into a chain of 2nd order IIR filters.
 
 \subsection{Butterworth Filter}
 

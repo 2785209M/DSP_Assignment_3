@@ -6,7 +6,7 @@ from IIR_form1 import IIR_form1 as iir1
 from scipy import signal
 from IIR_chain import IIR_chain as iir_chain
 
-fs = 200
+fs = 1000
 fc = [0.5, 7] 
 fpython = [fc[0] / fs * 2, fc[1] / fs * 2] #Normalised to Nyquist
 
@@ -73,10 +73,12 @@ plt.savefig("Group_delay.svg")
 plt.figure()
 plt.title("impulse response")
 plt.plot(tx, x)
+plt.show()
 plt.figure()
 plt.title("frequency response")
 plt.plot(fy, y)
-plt.savefig("Impulse_Response.svg")
+plt.show()
+
 
 #plt.show()
 
