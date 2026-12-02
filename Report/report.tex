@@ -64,6 +64,17 @@ second order structures which allows us to easily turn the coefficients into a c
 Ill maybe add something here about why we chose the butterworth filter but honestly it was just the one that was suggested in the lectures and it worked
 
 \section{IIR chain class}
+Due to the desire to test multiple different forms of the IIR filter implementation, the class structure was designed such that there is an IIR chain
+class which posseses a list of second order IIR filters as it's sole data member. These IIR filters can be of any implementation:
+
+UML DIAGRAM
+
+Where each IIR form must have the methods filter(self, x) and clearBuffers(self, x). The different implementations of these methods for each form will
+be explained in greater detail in the next section, but for now we will focus on the IIR chain; It takes a list of 2nd order filters (secondOrderStructures)
+as it's argument, and it has 3 methods. The 'filter' method passes a sampled input in a loop through each of the filters and returns the result, giving 
+a realtime response to the filter chain.
+
+The other two methods are unit tests for the filter chain. These test the impulse and frequency response of the IIR filter.
 
 \subsection{Generating frequency and impulse responses}
 
