@@ -155,7 +155,8 @@ class RealtimePlotWindow:
                     row0 = f"0HR: {bpm_text:<12}"[:17]
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row0))
 
-                    recent = self.plotbuffer[-225::14][:16]
+                    step = max(1, self.buffer_size // 16)
+                    recent = self.plotbuffer[-self.buffer_size::step][:16]
                     levels = np.clip((recent * 100) * 7, 0, 7).astype(int)
                     row1 = "1" + "".join(str(l) for l in levels)
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row1))
