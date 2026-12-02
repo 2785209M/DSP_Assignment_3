@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.12.2)  2 DEC 2026 16:20
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.12.2)  2 DEC 2026 16:31
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -565,13 +565,13 @@ runsystem(rm report.pyg)...executed.
 Here is how much of TeX's memory you used:
  10171 strings out of 469438
  199891 string characters out of 5468410
- 691936 words of memory out of 5000000
+ 693936 words of memory out of 5000000
  38623 multiletter control sequences out of 15000+600000
  631830 words of font info for 55 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  94i,13n,93p,518b,447s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb>
-Output written on report.pdf (3 pages, 122406 bytes).
+Output written on report.pdf (3 pages, 123232 bytes).
 PDF statistics:
  74 PDF objects out of 1000 (max. 8388607)
  40 compressed objects within 1 object stream
