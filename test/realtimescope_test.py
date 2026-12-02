@@ -207,7 +207,7 @@ ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=Fa
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
-        realtimePlotWindow.saveSegment(n_samples=500, filename=f"raw_ppg.npy{samplingRate}")
+        realtimePlotWindow.saveSegment(n_samples=2000, filename=f"raw_ppg.npy{samplingRate}")
     if event.key == "p":
         filename = f"ppg_snapshot_{int(time.time())}.png"
         fig.savefig(filename, dpi=300, bbox_inches="tight")

@@ -817,14 +817,14 @@
   <text
      xml:space="preserve"
      style="font-size:12px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel"
-     x="200.24838"
-     y="336.58774"
+     x="160.68562"
+     y="337.19638"
      id="text1"><tspan
        sodipodi:role="line"
        style="font-size:12px;fill:#000000;fill-opacity:1;stroke-width:0"
-       x="200.24838"
-       y="336.58774"
-       id="tspan2">Sample index</tspan></text>
+       x="160.68562"
+       y="337.19638"
+       id="tspan2">Sample index (fs = 150Hz)</tspan></text>
   <text
      xml:space="preserve"
      style="font-size:12px;font-family:sans-serif;-inkscape-font-specification:sans-serif;writing-mode:lr-tb;direction:ltr;fill:#000000;fill-opacity:1;stroke:#cc0000;stroke-width:0;stroke-linejoin:bevel"
