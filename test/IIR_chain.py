@@ -58,8 +58,4 @@ class IIR_chain:
         frequencyAxis = np.linspace(0, fs, num_samples)
 
         return frequencyResponse, frequencyAxis
-
-    def testResponse(self, fs):
-        
-        return
-
+    
