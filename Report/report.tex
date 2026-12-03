@@ -74,10 +74,17 @@ be explained in greater detail in the next section, but for now we will focus on
 as it's argument, and it has 3 methods. The 'filter' method passes a sampled input in a loop through each of the filters and returns the result, giving 
 a realtime response to the filter chain.
 
-The other two methods are unit tests for the filter chain. These test the impulse and frequency response of the IIR filter.
+The other two methods are used for testing the impulse and frequency response of the IIR filter.
 
 \subsection{Generating frequency and impulse responses}
+To generate the imupulse response, first, the buffers in each secondOrderFilter are cleared so that they do not impact the test. An impulse is then
+created (and scaled up if secondOrderStructure contains fixed point IIR filters). The impulse is then passed sample by sample through the chain of
+filters to generate it's impulse response. A time axis is also returned from the function to make it easier to plot the impulse response.
 
+To obtain the frequency response, getImpulseResponse is simply called and the FFT of the impulse response is taken. A frequency axis is also returned
+to make it easier to plot the frequency response.
+
+\subsection{Unit tests}
 
 \section{IIR Filtering Methods}
 
