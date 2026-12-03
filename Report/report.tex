@@ -45,7 +45,7 @@ There are a few different sources of noise that need to be filtered out of our s
 Ill put waveform here!
 
 It is well documented that the frequency spectrum of a PPG signal is roughly 0.5 to 7Hz.
-Looking at the frequency spectrum of the input signal, we can a big spike at 0Hz which shows the large DC offset. As well as this, there
+Looking at the frequency spectrum of the input signal, we can see a large spike at 0Hz which corresponds to the DC offset in our signal. As well as this, there
 is a spike at 50Hz which is the UK mains noise, another spike at 100Hz, and some noise in the 10 to 20Hz region. Additionally, there will 
 be low frequency drift in the signal but this is not shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We
 will therefore use a bandpass filter with a range of 0.5 to 7Hz to remove all of the unwanted frequencies in one filter.
