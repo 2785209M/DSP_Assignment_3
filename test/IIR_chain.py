@@ -1,4 +1,8 @@
 import numpy as np
+import scipy.signal as sc
+from IIR_form1 import IIR_form1
+from IIR_form2 import IIR_form2
+import matplotlib.pyplot as plt
 from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iirFixedPoint
 
 class IIR_chain:
@@ -63,3 +67,43 @@ class IIR_chain:
         
         return
 
+if __name__ == "__main__":
+    fs = 1000 # Sampling Rate
+    fc = 100 # Cutoff Frequency
+    order = 2 # filter order
+    sos = sc.butter(order, fc, btype='low', fs=fs, output='sos')
+
+    df1_chain = IIR_chain([IIR_form1(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos])
+    df2_chain = IIR_chain([IIR_form2(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos])
+
+    df1_impulse, time_axis = df1_chain.getImpulseResponse(fs)
+    df2_impulse, _ = df2_chain.getImpulseResponse(fs)
+
+    df1_frequency, freq_axis = df1_chain.getFrequencyResponse(fs)
+    df2_frequency, _ = df2_chain.getFrequencyResponse(fs)
+
+    num_samples = len(df1_impulse)
+    impulse = np.zeros(num_samples)
+    impulse[0] = 1.0
+    scipy_impulse = sc.sosfilt(sos, impulse)
+
+    half = num_samples // 2
+    nyquist_freqs = freq_axis[:half]
+    _, h_scipy = sc.sosfreqz(sos, worN=nyquist_freqs, fs=fs)
+    scipy_frequency = np.abs(h_scipy)
+
+    df1_impulse_db = 20 * np.log10(df1_impulse[:half])
+    df2_impulse_db = 20 * np.log10(df2_impulse[:half])
+    scipy_impulse_db = 20 * np.log10(scipy_impulse[:half])
+
+    df1_frequency_db = 20 * np.log10(df1_impulse[:half])
+    df2_frequency_db = 20 * np.log10(df2_impulse[:half])
+    scipy_frequency_db = 20 * np.log10(scipy_impulse[:half])
+
+    floor = 1e-12
+
+    plt.figure()
+    plt.plot(time_axis[:half], df1_impulse, label = "df1_impulse")
+    plt.plot(time_axis[:half], df2_impulse, label = "df2_impulse")
+    plt.plot(time_axis[:half], scipy_impulse, label = "df1_impulse")
+    plt.show()
