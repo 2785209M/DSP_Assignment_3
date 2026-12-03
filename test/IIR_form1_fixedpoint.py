@@ -1,14 +1,15 @@
 # IIR filter class Direct Form 1
 class IIR_form1_fixedpoint:
     def __init__(self, b0, b1, b2, a1, a2, Q=29):
-        self.Q = Q
-        self.half = 1 << (Q - 1)
-        
-        self.b0 = b0
-        self.b1 = b1
-        self.b2 = b2
-        self.a1 = a1
-        self.a2 = a2
+        scale = 1 << Q
+        self.b0 = int(round(b0 * scale))
+        self.b1 = int(round(b1 * scale))
+        self.b2 = int(round(b2 * scale))
+        self.a1 = int(round(a1 * scale))
+        self.a2 = int(round(a2 * scale))
+
+        self.Q = int(Q)
+        self.half = 1 << (self.Q - 1)  # Must be an int, not 0.5
 
         self.bufferX1 = 0
         self.bufferX2 = 0

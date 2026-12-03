@@ -92,11 +92,7 @@ print(sos)
 Q = 29
 SCALE = 1 << Q
 
-sos_q = np.round(sos * SCALE).astype(np.int64)
-bandpassFilterStructures = [
-    iir1Fixedpoint(int(row[0]), int(row[1]), int(row[2]), int(row[4]), int(row[5]), Q)
-    for row in sos_q
-]
+bandpassFilterStructures = [iir1Fixedpoint(row[0], row[1], row[2], row[4], row[5]) for row in sos]
 
 
 # called for every new sample which has arrived from the Arduino
