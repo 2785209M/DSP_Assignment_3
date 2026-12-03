@@ -85,6 +85,9 @@ To obtain the frequency response, getImpulseResponse is simply called and the FF
 to make it easier to plot the frequency response.
 
 \subsection{Unit tests}
+In order to test the IIR filter, we will compare it's response with that of the IIR filter in the scipy.signal library. Scipy.signal is a popular and
+well established library for signal processing, and so we know that our filter works properly if we are able to match the response of the IIR filter
+in scipy.signal.
 
 \section{IIR Filtering Methods}
 

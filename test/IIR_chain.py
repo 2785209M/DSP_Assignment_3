@@ -59,3 +59,7 @@ class IIR_chain:
 
         return frequencyResponse, frequencyAxis
 
+    def testResponse(self, fs):
+        
+        return
+
