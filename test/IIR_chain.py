@@ -1,5 +1,6 @@
 import numpy as np
 import scipy.signal as sc
+from speed_test import SpeedTest
 from IIR_form1 import IIR_form1
 from IIR_form2 import IIR_form2
 import matplotlib.pyplot as plt
@@ -73,6 +74,9 @@ class IIR_chain:
 if __name__ == "__main__":
     # UNIT TESTS:
 
+    speedTester = SpeedTest()
+    speedTester.testSpeed()
+
     fs = 1000 # Sampling Rate
     fc = 100 # Cutoff Frequency
     order = 2 # filter order
@@ -99,7 +103,7 @@ if __name__ == "__main__":
     num_samples = len(df1_impulse_data)
     impulse = np.zeros(num_samples)
     impulse[0] = 1.0
-    scipy_impulse = sc.sosfilt(sos, impulse)
+    scipy_impulse_data = sc.sosfilt(sos, impulse)
 
     half = num_samples // 2
     nyquist_freqs = freq_axis[:half]
@@ -108,10 +112,6 @@ if __name__ == "__main__":
     scipy_frequency = np.abs(h_scipy)
 
     floor = 1e-12
-    df1_impulse_db = 20 * np.log10(np.abs(df1_impulse_data[:half]) + floor)
-    df2_impulse_db = 20 * np.log10(np.abs(df2_impulse_data[:half]) + floor)
-    df1_fp_impulse_db = 20 * np.log10(np.abs(df1_fp_impulse_data[:half]) + floor)
-    scipy_impulse_db = 20 * np.log10(np.abs(scipy_impulse[:half]) + floor)
 
     df1_frequency_db = 20 * np.log10(df1_frequency_data[:half] + floor)
     df2_frequency_db = 20 * np.log10(df2_frequency_data[:half] + floor)
@@ -122,10 +122,10 @@ if __name__ == "__main__":
     # 1. Impulse Response Comparison (zoomed into first 100 samples) (Magnitude in dB)
     zoom = 100
     plt.figure(figsize=(10, 4))
-    plt.plot(time_axis[:zoom], scipy_impulse_db[:zoom], label="SciPy", linewidth=3, alpha=0.5)
-    plt.plot(time_axis[:zoom], df1_impulse_db[:zoom], '--', label="DF1")
-    plt.plot(time_axis[:zoom], df2_impulse_db[:zoom], ':', label="DF2")
-    plt.plot(time_axis[:zoom], df1_fp_impulse_db[:zoom], '-.', label="DF1_fixedpoint")
+    plt.plot(time_axis[:zoom], scipy_impulse_data[:zoom], label="SciPy", linewidth=3, alpha=0.5)
+    plt.plot(time_axis[:zoom], df1_impulse_data[:zoom], '--', label="DF1")
+    plt.plot(time_axis[:zoom], df2_impulse_data[:zoom], ':', label="DF2")
+    plt.plot(time_axis[:zoom], df1_fp_impulse_data[:zoom], '-.', label="DF1_fixedpoint")
     plt.title("Impulse Response (First 100 Samples)")
     plt.xlabel("Time (s)")
     plt.ylabel("Amplitude")
