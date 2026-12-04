@@ -52,7 +52,7 @@ it is bigger than our PPG signal by an order of magnitude of about 100. This is 
 that we read from the realtime scope. As well as the DC, there is a spike at 50Hz which is the UK mains noise, another spike at 100Hz which could be an 
 artifact from the power supply, and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the signal but this is not
 shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We will therefore use a bandpass filter with a range of 0.5 to 7Hz 
-to remove all of the unwanted frequencies in one filter.
+to remove all of the unwanted frequencies in a single filter.
 
 
 \section{Generating the IIR Coefficients}
@@ -83,7 +83,7 @@ The other two methods are used for testing the impulse and frequency response of
 \subsection{Generating frequency and impulse responses}
 To generate the imupulse response, first, the buffers in each secondOrderFilter are cleared so that they do not impact the test. An impulse is then
 created (and scaled up if secondOrderStructure contains fixed point IIR filters). The impulse is then passed sample by sample through the chain of
-filters to generate it's impulse response. A time axis is also returned from the function to make it easier to plot the impulse response.
+filters to generate the impulse response. A time axis is also returned from the function to make it easier to plot the impulse response.
 
 To obtain the frequency response, getImpulseResponse is simply called and the FFT of the impulse response is taken. A frequency axis is also returned
 to make it easier to plot the frequency response.
