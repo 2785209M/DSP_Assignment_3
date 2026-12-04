@@ -5,6 +5,7 @@ from IIR_form1 import IIR_form1
 from IIR_form2 import IIR_form2
 import matplotlib.pyplot as plt
 from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iirfp
+
 class IIR_chain:
     def __init__(self, secondOrderFilters):
         self.SecondOrderFilters = secondOrderFilters
@@ -66,10 +67,6 @@ class IIR_chain:
 
         return frequencyResponse, frequencyAxis
 
-    def testResponse(self, fs):
-        
-        return
-
 
 if __name__ == "__main__":
     # UNIT TESTS:
@@ -83,13 +80,13 @@ if __name__ == "__main__":
     Q = 29 # Scaling Factor for fixed point
     sos = sc.butter(order, fc, btype="low", fs=fs, output="sos")
 
-    form1_filter = [IIR_form1(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
-    form2_filter = [IIR_form2(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
-    form1_fixedpoint_filter = [iirfp(sec[0], sec[1], sec[2], sec[4], sec[5], Q) for sec in sos]
+    form1_sos = [IIR_form1(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
+    form2_sos = [IIR_form2(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
+    form1_fixedpoint_sos = [iirfp(sec[0], sec[1], sec[2], sec[4], sec[5], Q) for sec in sos]
 
-    df1_chain = IIR_chain(form1_filter)
-    df2_chain = IIR_chain(form2_filter)
-    df1_fp_chain = IIR_chain(form1_fixedpoint_filter)
+    df1_chain = IIR_chain(form1_sos)
+    df2_chain = IIR_chain(form2_sos)
+    df1_fp_chain = IIR_chain(form1_fixedpoint_sos)
 
     df1_impulse_data, time_axis = df1_chain.getImpulseResponse(fs)
     df2_impulse_data, _ = df2_chain.getImpulseResponse(fs)
