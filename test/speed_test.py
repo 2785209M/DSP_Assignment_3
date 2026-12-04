@@ -6,7 +6,7 @@ from IIR_form2 import IIR_form2 as iir2
 from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iir1Fixedpoint
 
 class SpeedTest:
-    def __init__(self, fs=200, fc=[0.5, 7], Q=29, order=2, bandtype="Bandpass", N=100_000):
+    def __init__(self, fs=1000, fc=100, Q=29, order=2, bandtype="lowpass", N=100_000):
         # 1. Design the filter
         self.fs = fs
         self.fc = fc

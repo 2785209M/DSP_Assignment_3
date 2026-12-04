@@ -24,16 +24,21 @@ PORT = Arduino.AUTODETECT
 # Creates a scrolling data display
 class RealtimePlotWindow:
 
-    def __init__(self, ax, axisLimits, title="Signal", hasBPM = False):
+    def __init__(self, ax, axisLimits, fs = 150,  buffer_size = 2000, title="Signal", hasBPM = False):
         self.lcd_counter = 0
+        self.fs = fs
+        self.buffer_size = buffer_size
+        self.time_axis = np.arange(self.buffer_size) / self.fs
+
         # create a plot window
         self.ax = ax
         # that's our plotbuffer
-        self.plotbuffer = np.zeros(500)
+        self.plotbuffer = np.zeros(self.buffer_size)
         # create an empty line
-        self.line, = self.ax.plot(self.plotbuffer)
+        self.line, = self.ax.plot(self.time_axis, self.plotbuffer)
         # axis
         self.ax.set_ylim(axisLimits[0], axisLimits[1])
+        self.ax.set_ylabel("Amplitude (a.u.)")
         self.base_title = title
         # initialize bpm to 0
         self.current_bpm = 0
@@ -49,12 +54,13 @@ class RealtimePlotWindow:
         # add new data to the buffer
         self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)
         # only keep the 500 newest ones and discard the old ones
-        self.plotbuffer = self.plotbuffer[-500:]
+        self.plotbuffer = self.plotbuffer[-self.buffer_size:]
         self.ringbuffer = []
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
 
-        # Update the title on the GUI thread
+        # If this plot has BPM, set the BPM and send data to the LCD Screen
+        # Otherwise, just set the title
         if(self.hasBPM):
             bpm_text = f"{self.current_bpm} BPM" if self.current_bpm > 0 else "-- BPM"
             self.ax.set_title(f"{self.base_title} | {bpm_text}")
@@ -66,8 +72,9 @@ class RealtimePlotWindow:
                     row0 = f"0HR: {bpm_text:<12}"[:17]
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row0))
 
-                    recent = self.plotbuffer[-225::14][:16]
-                    levels = np.clip(((recent + 0.1) / 0.2) * 7, 0, 7).astype(int)
+                    step = max(1, self.buffer_size // 16)
+                    recent = self.plotbuffer[-self.buffer_size::step][:16]
+                    levels = np.clip((recent * 100) * 7, 0, 7).astype(int)
                     row1 = "1" + "".join(str(l) for l in levels)
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row1))
                 except Exception as e:
@@ -84,26 +91,30 @@ class RealtimePlotWindow:
         self.ringbuffer.append(v)
 
     # saves the last n_samples (default 150 = 0.75s at 200Hz) from plotbuffer
-    def saveSegment(self, n_samples=500, filename="ppg_template.npy"):
+    def saveSegment(self, n_samples=2000, filename="ppg_template.npy"):
         # Flush any pending ringbuffer samples first so we have the newest data
         if self.ringbuffer:
-            self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-500:]
+            self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-self.buffer_size:]
             self.ringbuffer = []
         segment = self.plotbuffer[-n_samples:].copy()
         np.save(filename, segment)
         np.savetxt(filename.replace(".npy", ".csv"), segment, delimiter=",")
         print(f"Saved {len(segment)} samples to {filename} and .csv")
 
+# sampling rate: 200Hz
+samplingRate = 1000
 
 # Create an instance of an animated scrolling window
 fig, axes = plt.subplots(3, 1, figsize=(10,  6), sharex = True)
 axes = np.atleast_1d(axes)
 
 # To plot more channels just create more instances and add callback handlers below
-realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], title="Raw PPG")
-realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], title = "PPG bandpass filtered 0.5-7Hz")
-realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], title = "heartrate (Lowpass)", hasBPM=True)
+realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], fs=samplingRate ,title="Raw PPG")
+realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], fs=samplingRate, title = "PPG bandpass filtered 0.5-7Hz")
+realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], fs=samplingRate, title = "heartrate (Lowpass)", hasBPM=True)
 
+axes[-1].set_xlabel("Time (s)")
+fig.tight_layout()
 all_plots = [realtimePlotWindow, realtimePlotWindowFiltered, realtimePlotWindowheartrate]
 
 def update_all(frame):
@@ -113,17 +124,22 @@ fig.tight_layout()
 ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
 
 def onKeyPress(event):
+    if event.key == "r":
+        # Save raw PPG samples
+        realtimePlotWindow.saveSegment(n_samples=2000, filename=f"raw_ppg_{samplingRate}.npy")
+    if event.key == "p":
+        filename = f"ppg_snapshot_{int(time.time())}.png"
+        fig.savefig(filename, dpi=300, bbox_inches="tight")
+        print(f"Saved plot snapshot to {filename}")
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
-        realtimePlotWindowFiltered.saveSegment(n_samples=500, filename="ppg_template.npy")
+        realtimePlotWindowFiltered.saveSegment(n_samples=2000, filename=f"ppg_template_{samplingRate}.npy")
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
-# sampling rate: 150Hz
-samplingRate = 150
-
 # Define Filters
 fs = samplingRate
+filter = iir2
 
 #Bandpass Filter for PPG
 fc = [0.5, 7] 
@@ -134,7 +150,7 @@ sosBp = signal.butter(2, fpython, btype = 'bandpass', output = 'sos')
 print(sosBp)
 
 bandpassFilterStructures = [
-    iir2(row[0], row[1], row[2], row[4], row[5]) for row in sosBp
+    filter(row[0], row[1], row[2], row[4], row[5]) for row in sosBp
 ]
 
 BandPassFilter = iir_chain(bandpassFilterStructures)
@@ -148,7 +164,7 @@ sosLp = signal.butter(2, fpython, btype = 'lowpass', output = 'sos')
 print(sosLp)
 
 lowpassFilterStructures = [
-    iir2(row[0], row[1], row[2], row[4], row[5]) for row in sosLp
+    filter(row[0], row[1], row[2], row[4], row[5]) for row in sosLp
 ]
 
 LowPassFilter = iir_chain(lowpassFilterStructures)
