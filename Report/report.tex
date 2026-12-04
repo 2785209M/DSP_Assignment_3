@@ -42,26 +42,27 @@ The above diagram shows the annotated structure of a clean PPG waveform.
 \subsection{Sources of Noise in the PPG}
 There are a few different sources of noise that need to be filtered out of our signal to obtain a clean waveform.
 
-Ill put waveform here!
+\includesvg[width = \columnwidth]{frequencySpectrum.svg}
+\includesvg[width = \columnwidth]{frequencySpectrumZoomed.svg}
 
 It is well documented that the frequency spectrum of a PPG signal is roughly 0.5 to 7Hz.
-Looking at the frequency spectrum of the input signal, we can see a large spike at 0Hz which corresponds to the DC offset in our signal. As well as this, there
-is a spike at 50Hz which is the UK mains noise, another spike at 100Hz, and some noise in the 10 to 20Hz region. Additionally, there will 
-be low frequency drift in the signal but this is not shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We
-will therefore use a bandpass filter with a range of 0.5 to 7Hz to remove all of the unwanted frequencies in one filter.
+Looking at the frequency spectrum of the input signal, we can see a large spike at 0Hz which corresponds to the DC offset in our signal. It can be seen that
+it is bigger than our PPG signal by an order of magnitude of about 100. This is as expected from our 5V supply compared to the variable signal of about 40mv
+that we read from the realtime scope. As well as the DC, there is a spike at 50Hz which is the UK mains noise, another spike at 100Hz which could be an 
+artifact from the power supply, and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the signal but this is not
+shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We will therefore use a bandpass filter with a range of 0.5 to 7Hz 
+to remove all of the unwanted frequencies in one filter.
 
 
 \section{Generating the IIR Coefficients}
-The IIR coefficients will be generated using python's high level design command 'butter' for a butterworth filter. A 2nd order filter was selected
-as the roll off is adequately steep for this purpose. A higher order filter would therefore be adding extra processing time for a very minor improvement
-to the frequency response.
+The IIR coefficients will be generated using python's high level design command 'butter' for a butterworth filter. 
+The butterworth filter is used because it gives us a flat passband which doesn't distort any of the PPG. Additionally it has a smooth roll off with an
+easily adjustable steepness where each order adds -20dB/decade to the roll off. A 2nd order filter was selected because the roll off is adequately steep for
+this purpose. A higher order filter would therefore be adding extra processing time and signal delay for a very minor improvement to the frequency response.
 
 The filter cutoffs 0.5 and 7 first need to be normalised to nyquist of the sampling frequency before being passed to the 'butter' function. This is done
 by dividing by the sampling frequency and then multiplying by 2. The output was also set to be 'sos' which means the function returns an array of
 second order structures which allows us to easily turn the coefficients into a chain of 2nd order IIR filters.
-
-\subsection{Butterworth Filter}
-Ill maybe add something here about why we chose the butterworth filter but honestly it was just the one that was suggested in the lectures and it worked
 
 \section{IIR chain class}
 Due to the desire to test multiple different forms of the IIR filter implementation, the class structure was designed such that there is an IIR chain

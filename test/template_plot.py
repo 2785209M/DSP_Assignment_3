@@ -19,7 +19,9 @@ f = np.abs(np.fft.fft(ppg_signal))
 frequencyAxis = np.linspace(0, fs, num_samples)
 
 plt.figure()
-plt.title("frequency spectrum")
+plt.title("Frequency Spectrum")
+plt.ylabel("Magnitude")
+plt.xlabel("frequency (Hz)")
 plt.plot(frequencyAxis, f)
 plt.show()
 
