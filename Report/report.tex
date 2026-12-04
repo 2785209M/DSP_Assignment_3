@@ -88,9 +88,14 @@ To obtain the frequency response, getImpulseResponse is simply called and the FF
 to make it easier to plot the frequency response.
 
 \subsection{Unit tests}
-In order to test the IIR filter, we will compare it's response with that of the IIR filter in the scipy.signal library. Scipy.signal is a popular and
-well established library for signal processing, and so we know that our filter works properly if we are able to match the response of the IIR filter
-in scipy.signal.
+In order to test the IIR filters, they are compared with the IIR filter from the scipy.signal library. Scipy.signal is a popular and
+well established library for signal processing, so we know that our filter works properly if we are able to match the response of the IIR filter in scipy.signal.
+
+To perform the tests, we generate IIR coefficients using the np.butter function, and instantiate 4 individual IIR filters: Direct Form 1, Direct Form 2, Direct form 1 (Fixed-point), and scipy.signal.
+To get the impulse and frequency responses, we call getImpulseResponse and getFrequencyResponse from the previous section on each filter and plot this data separately in impulse and frequency graphs.
+
+\includesvg[width = \columnwidth]{Frequency_Response.svg}
+\includesvg[width = \columnwidth]{Impulse_Response.svg}
 
 \section{IIR Filtering Methods}
 
@@ -98,11 +103,16 @@ In this project, the two IIR filtering approaches implemented are Direct form 1 
 
 \subsection{Fixed-point Direct Form 1 Filter}
 
-The Direct Form 1 Filter 
+The Direct Form 1 Filter only contains one accumulator, but contains 4 delay steps (more than is strictly necessary). 
+It is commonly used for fixed-point arithmetic because it only uses one fixed summation point, which makes it easier to handle integer overflow, which would break down using multiple accumulators.
+This makes it a common choice for filtering on highly constrained hardware such as microcontrollers.
 
 Insert dataflow diagram
 
 \subsection{Floating-point Direct Form 2 Filter}
+
+On the other hand, fixed point 2 utilizes two accummulators and only has two delay steps (the minimum number required for an Nth order filter).
+This makes it the go-to general choice for floating point filtering, which is what is typically used on modern computers that don't have limited hardware resources.
 
 Insert data flow diagram
 
