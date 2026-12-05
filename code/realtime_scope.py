@@ -197,8 +197,7 @@ def callBack(data):
     heartrate = monitor.getHeartrate(data)
     realtimePlotWindowheartrate.setBpm(heartrate)
 
-    t1 = time.perf_counter()
-    t = (t1 - t0)
+    t = (time.perf_counter() - t0)
     if t > 1/fs:
         print("Callback routine is running slower than sampling interval")
 

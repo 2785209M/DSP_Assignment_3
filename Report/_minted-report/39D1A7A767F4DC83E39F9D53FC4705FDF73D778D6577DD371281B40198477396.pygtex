@@ -1,0 +1,85 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{time}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{numpy}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{np}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{scipy}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{signal}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form1}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form1} \PYG{k}{as} \PYG{n}{iir1}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form2}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form2} \PYG{k}{as} \PYG{n}{iir2}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form1\PYGZus{}fixedpoint}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form1\PYGZus{}fixedpoint} \PYG{k}{as} \PYG{n}{iir1fp}
+
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{SpeedTest}\PYG{p}{:}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{fs}\PYG{o}{=}\PYG{l+m+mi}{1000}\PYG{p}{,} \PYG{n}{fc}\PYG{o}{=}\PYG{l+m+mi}{100}\PYG{p}{,} \PYG{n}{Q}\PYG{o}{=}\PYG{l+m+mi}{29}\PYG{p}{,} \PYG{n}{order}\PYG{o}{=}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{n}{bandtype}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}lowpass\PYGZdq{}}\PYG{p}{,} \PYG{n}{N}\PYG{o}{=}\PYG{l+m+mi}{100\PYGZus{}000}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{} Design the filter}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs} \PYG{o}{=} \PYG{n}{fs}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fc} \PYG{o}{=} \PYG{n}{fc}
+        \PYG{c+c1}{\PYGZsh{} Convert fc to array in case using pass/stop bands with several cutoffs}
+        \PYG{n}{fpython} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{asarray}\PYG{p}{(}\PYG{n}{fc}\PYG{p}{)} \PYG{o}{/} \PYG{p}{(}\PYG{n}{fs} \PYG{o}{/} \PYG{l+m+mi}{2}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sos} \PYG{o}{=} \PYG{n}{signal}\PYG{o}{.}\PYG{n}{butter}\PYG{p}{(}\PYG{n}{order}\PYG{p}{,} \PYG{n}{fpython}\PYG{p}{,} \PYG{n}{btype}\PYG{o}{=}\PYG{n}{bandtype}\PYG{p}{,} \PYG{n}{output}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}sos\PYGZdq{}}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Pre\PYGZhy{}generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{N} \PYG{o}{=} \PYG{n}{N}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{Q} \PYG{o}{=} \PYG{n}{Q}
+        \PYG{n}{rng} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{random}\PYG{o}{.}\PYG{n}{default\PYGZus{}rng}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{)}
+        \PYG{c+c1}{\PYGZsh{} Create a numpy array of random floats between 0.0 and 1.0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{signal\PYGZus{}np} \PYG{o}{=} \PYG{n}{rng}\PYG{o}{.}\PYG{n}{random}\PYG{p}{(}\PYG{n}{N}\PYG{p}{)}
+        \PYG{c+c1}{\PYGZsh{} Convert the numpy array to a python list}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sig} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{signal\PYGZus{}np}\PYG{o}{.}\PYG{n}{tolist}\PYG{p}{()}
+
+    \PYG{c+c1}{\PYGZsh{} Helper to time any single\PYGZhy{}sample filter chain}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{benchmark\PYGZus{}chain}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{name}\PYG{p}{,} \PYG{n}{make\PYGZus{}stages}\PYG{p}{,} \PYG{n}{samples}\PYG{p}{,} \PYG{n}{runs}\PYG{o}{=}\PYG{l+m+mi}{5}\PYG{p}{):}
+        \PYG{n}{times} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{k}{for} \PYG{n}{\PYGZus{}} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{runs}\PYG{p}{):}
+            \PYG{n}{stages} \PYG{o}{=} \PYG{n}{make\PYGZus{}stages}\PYG{p}{()}
+            \PYG{n}{is\PYGZus{}fp} \PYG{o}{=} \PYG{n+nb}{isinstance}\PYG{p}{(}\PYG{n}{stages}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{iir1fp}\PYG{p}{)}
+
+            \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
+            \PYG{k}{if} \PYG{n}{is\PYGZus{}fp}\PYG{p}{:}
+                \PYG{n}{run\PYGZus{}samples} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{x} \PYG{o}{*} \PYG{p}{(}\PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{Q}\PYG{p}{)))} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{samples}\PYG{p}{]}
+            \PYG{k}{else}\PYG{p}{:}
+                \PYG{n}{run\PYGZus{}samples} \PYG{o}{=} \PYG{n}{samples}
+
+            \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{run\PYGZus{}samples}\PYG{p}{:}
+                \PYG{n}{val} \PYG{o}{=} \PYG{n}{x}
+                \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n}{stages}\PYG{p}{:}
+                    \PYG{n}{val} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{val}\PYG{p}{)}
+            \PYG{n}{t1} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
+            \PYG{n}{times}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{t1} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}\PYG{p}{)}
+
+        \PYG{n}{best} \PYG{o}{=} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n}{times}\PYG{p}{)}
+        \PYG{n}{us\PYGZus{}per\PYGZus{}sample} \PYG{o}{=} \PYG{p}{(}\PYG{n}{best} \PYG{o}{/} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{samples}\PYG{p}{))} \PYG{o}{*} \PYG{l+m+mf}{1e6}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{name}\PYG{l+s+si}{:}\PYG{l+s+s2}{\PYGZlt{}26}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{best}\PYG{o}{*}\PYG{l+m+mi}{1000}\PYG{l+s+si}{:}\PYG{l+s+s2}{7.2f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ ms total | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{us\PYGZus{}per\PYGZus{}sample}\PYG{l+s+si}{:}\PYG{l+s+s2}{6.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ µs/sample\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{testSpeed}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{} Run benchmarks}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Benchmarking }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{N}\PYG{l+s+si}{:}\PYG{l+s+s2}{,}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ samples (real\PYGZhy{}time budget at 200 Hz = }\PYG{l+s+si}{\PYGZob{}}\PYG{l+m+mf}{1e6}\PYG{o}{/}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs}\PYG{l+s+si}{:}\PYG{l+s+s2}{.0f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ µs/sample)}\PYG{l+s+se}{\PYGZbs{}n}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{benchmark\PYGZus{}chain}\PYG{p}{(}
+            \PYG{l+s+s2}{\PYGZdq{}IIR Direct Form 1 (float)\PYGZdq{}}\PYG{p}{,}
+            \PYG{k}{lambda}\PYG{p}{:} \PYG{p}{[}\PYG{n}{iir1}\PYG{p}{(}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sos}\PYG{p}{],}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sig}\PYG{p}{,}
+        \PYG{p}{)}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{benchmark\PYGZus{}chain}\PYG{p}{(}
+            \PYG{l+s+s2}{\PYGZdq{}IIR Direct Form 2 (float)\PYGZdq{}}\PYG{p}{,}
+            \PYG{k}{lambda}\PYG{p}{:} \PYG{p}{[}\PYG{n}{iir2}\PYG{p}{(}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sos}\PYG{p}{],}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sig}\PYG{p}{,}
+        \PYG{p}{)}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{benchmark\PYGZus{}chain}\PYG{p}{(}
+            \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}IIR Direct Form 1 (Q}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{Q}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{)\PYGZdq{}}\PYG{p}{,}
+            \PYG{k}{lambda}\PYG{p}{:} \PYG{p}{[}\PYG{n}{iir1fp}\PYG{p}{(}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sos}\PYG{p}{],}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sig}\PYG{p}{,}
+        \PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} SciPy C\PYGZhy{}implemented reference}
+        \PYG{n}{scipy\PYGZus{}times} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{k}{for} \PYG{n}{\PYGZus{}} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{l+m+mi}{5}\PYG{p}{):}
+            \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
+            \PYG{n}{\PYGZus{}} \PYG{o}{=} \PYG{n}{signal}\PYG{o}{.}\PYG{n}{sosfilt}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{sos}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{signal\PYGZus{}np}\PYG{p}{)}
+            \PYG{n}{scipy\PYGZus{}times}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}\PYG{p}{)}
+        \PYG{n}{best\PYGZus{}scipy} \PYG{o}{=} \PYG{n+nb}{min}\PYG{p}{(}\PYG{n}{scipy\PYGZus{}times}\PYG{p}{)}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{l+s+s1}{\PYGZsq{}SciPy sosfilt (C array)\PYGZsq{}}\PYG{l+s+si}{:}\PYG{l+s+s2}{\PYGZlt{}26}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{best\PYGZus{}scipy}\PYG{o}{*}\PYG{l+m+mi}{1000}\PYG{l+s+si}{:}\PYG{l+s+s2}{7.2f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ ms total | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{best\PYGZus{}scipy}\PYG{o}{/}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{N}\PYG{o}{*}\PYG{l+m+mf}{1e6}\PYG{l+s+si}{:}\PYG{l+s+s2}{6.3f}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ µs/sample\PYGZdq{}}\PYG{p}{)}
+
+\PYG{k}{if} \PYG{n+nv+vm}{\PYGZus{}\PYGZus{}name\PYGZus{}\PYGZus{}} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}\PYGZus{}\PYGZus{}main\PYGZus{}\PYGZus{}\PYGZdq{}}\PYG{p}{:}
+    \PYG{n}{tester} \PYG{o}{=} \PYG{n}{SpeedTest}\PYG{p}{()}
+    \PYG{n}{tester}\PYG{o}{.}\PYG{n}{testSpeed}\PYG{p}{()}
+\end{Verbatim}

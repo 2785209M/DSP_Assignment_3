@@ -1,0 +1,184 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+ch}{\PYGZsh{}!/usr/bin/python3}
+
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{pyfirmata2}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{Arduino}\PYG{p}{,} \PYG{n}{STRING\PYGZus{}DATA}\PYG{p}{,} \PYG{n}{util}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{numpy}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{np}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{matplotlib.pyplot}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{plt}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{matplotlib.animation}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{animation}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{scipy}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{signal}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form2}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form2} \PYG{k}{as} \PYG{n}{iir2}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form1\PYGZus{}fixedpoint}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form1\PYGZus{}fixedpoint} \PYG{k}{as} \PYG{n}{iirfp}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}chain}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}chain} \PYG{k}{as} \PYG{n}{iir\PYGZus{}chain}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{heartrate\PYGZus{}monitor}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{Heartrate\PYGZus{}Monitor}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{time}
+
+\PYG{c+c1}{\PYGZsh{} Realtime oscilloscope at a sampling rate of 100Hz}
+\PYG{c+c1}{\PYGZsh{} It displays analog channel 0.}
+\PYG{c+c1}{\PYGZsh{} You can plot multiple chnannels just by instantiating}
+\PYG{c+c1}{\PYGZsh{} more RealtimePlotWindow instances and registering}
+\PYG{c+c1}{\PYGZsh{} callbacks from the other channels.}
+\PYG{c+c1}{\PYGZsh{} Copyright (c) 2018\PYGZhy{}2020, Bernd Porr \PYGZlt{}mail@berndporr.me.uk\PYGZgt{}}
+\PYG{c+c1}{\PYGZsh{} see LICENSE file.}
+
+\PYG{n}{PORT} \PYG{o}{=} \PYG{n}{Arduino}\PYG{o}{.}\PYG{n}{AUTODETECT}
+\PYG{c+c1}{\PYGZsh{}PORT = \PYGZsq{}/dev/ttyUSB0\PYGZsq{}}
+
+\PYG{c+c1}{\PYGZsh{} sampling rate: 200Hz}
+\PYG{n}{samplingRate} \PYG{o}{=} \PYG{l+m+mi}{200}
+\PYG{n}{plotBuffer} \PYG{o}{=} \PYG{l+m+mi}{1000}
+
+\PYG{c+c1}{\PYGZsh{} Creates a scrolling data display}
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{RealtimePlotWindow}\PYG{p}{:}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{ax}\PYG{p}{,} \PYG{n}{axisLimits}\PYG{p}{,} \PYG{n}{fs} \PYG{o}{=} \PYG{n}{samplingRate}\PYG{p}{,}  \PYG{n}{buffer\PYGZus{}size} \PYG{o}{=} \PYG{n}{plotBuffer}\PYG{p}{,} \PYG{n}{title}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Signal\PYGZdq{}}\PYG{p}{,} \PYG{n}{hasBPM} \PYG{o}{=} \PYG{k+kc}{False}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{lcd\PYGZus{}counter} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs} \PYG{o}{=} \PYG{n}{fs}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size} \PYG{o}{=} \PYG{n}{buffer\PYGZus{}size}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{time\PYGZus{}axis} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{arange}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size}\PYG{p}{)} \PYG{o}{/} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs}
+
+        \PYG{c+c1}{\PYGZsh{} create a plot window}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax} \PYG{o}{=} \PYG{n}{ax}
+        \PYG{c+c1}{\PYGZsh{} that\PYGZsq{}s our plotbuffer}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size}\PYG{p}{)}
+        \PYG{c+c1}{\PYGZsh{} create an empty line}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{line}\PYG{p}{,} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{plot}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{time\PYGZus{}axis}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{)}
+        \PYG{c+c1}{\PYGZsh{} axis}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}ylim}\PYG{p}{(}\PYG{n}{axisLimits}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{axisLimits}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{])}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}ylabel}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Amplitude (0.01 = 50mV)\PYGZdq{}}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{base\PYGZus{}title} \PYG{o}{=} \PYG{n}{title}
+        \PYG{c+c1}{\PYGZsh{} initialize bpm to 0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{current\PYGZus{}bpm} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{hasBPM} \PYG{o}{=} \PYG{n}{hasBPM}
+        \PYG{c+c1}{\PYGZsh{} That\PYGZsq{}s our ringbuffer which accumluates the samples}
+        \PYG{c+c1}{\PYGZsh{} It\PYGZsq{}s emptied every time when the plot window below}
+        \PYG{c+c1}{\PYGZsh{} does a repaint}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{c+c1}{\PYGZsh{} add any initialisation code here (filters etc)}
+
+    \PYG{c+c1}{\PYGZsh{} updates the plot}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{update}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{} add new data to the buffer}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer}\PYG{p}{)}
+        \PYG{c+c1}{\PYGZsh{} only keep the 500 newest ones and discard the old ones}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size}\PYG{p}{:]}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{c+c1}{\PYGZsh{} set the new 500 points of channel 9}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{line}\PYG{o}{.}\PYG{n}{set\PYGZus{}ydata}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{)}
+
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{setBpm}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{bpm}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{current\PYGZus{}bpm} \PYG{o}{=} \PYG{n}{bpm}
+
+    \PYG{c+c1}{\PYGZsh{} appends data to the ringbuffer}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{addData}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{v}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{v}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} saves the last n\PYGZus{}samples (default 150 = 0.75s at 200Hz) from plotbuffer}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{saveSegment}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{n\PYGZus{}samples}\PYG{o}{=}\PYG{n}{plotBuffer}\PYG{p}{,} \PYG{n}{filename}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}ppg\PYGZus{}template.npy\PYGZdq{}}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{} Flush any pending ringbuffer samples first so we have the newest data}
+        \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer}\PYG{p}{:}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer}\PYG{p}{)[}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size}\PYG{p}{:]}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ringbuffer} \PYG{o}{=} \PYG{p}{[]}
+        \PYG{n}{segment} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{n}{n\PYGZus{}samples}\PYG{p}{:]}\PYG{o}{.}\PYG{n}{copy}\PYG{p}{()}
+        \PYG{n}{np}\PYG{o}{.}\PYG{n}{save}\PYG{p}{(}\PYG{n}{filename}\PYG{p}{,} \PYG{n}{segment}\PYG{p}{)}
+        \PYG{n}{np}\PYG{o}{.}\PYG{n}{savetxt}\PYG{p}{(}\PYG{n}{filename}\PYG{o}{.}\PYG{n}{replace}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}.npy\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}.csv\PYGZdq{}}\PYG{p}{),} \PYG{n}{segment}\PYG{p}{,} \PYG{n}{delimiter}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{},\PYGZdq{}}\PYG{p}{)}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Saved }\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{segment}\PYG{p}{)}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ samples to }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{filename}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ and .csv\PYGZdq{}}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Create an instance of an animated scrolling window}
+\PYG{n}{fig}\PYG{p}{,} \PYG{n}{axes} \PYG{o}{=} \PYG{n}{plt}\PYG{o}{.}\PYG{n}{subplots}\PYG{p}{(}\PYG{l+m+mi}{3}\PYG{p}{,} \PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n}{figsize}\PYG{o}{=}\PYG{p}{(}\PYG{l+m+mi}{10}\PYG{p}{,}  \PYG{l+m+mi}{6}\PYG{p}{),} \PYG{n}{sharex} \PYG{o}{=} \PYG{k+kc}{True}\PYG{p}{)}
+\PYG{n}{axes} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{atleast\PYGZus{}1d}\PYG{p}{(}\PYG{n}{axes}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} To plot more channels just create more instances and add callback handlers below}
+\PYG{n}{realtimePlotWindow} \PYG{o}{=} \PYG{n}{RealtimePlotWindow}\PYG{p}{(}\PYG{n}{axes}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mf}{0.5}\PYG{p}{],} \PYG{n}{fs}\PYG{o}{=}\PYG{n}{samplingRate} \PYG{p}{,}\PYG{n}{title}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}Raw PPG\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{realtimePlotWindowFiltered} \PYG{o}{=} \PYG{n}{RealtimePlotWindow}\PYG{p}{(}\PYG{n}{axes}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.1}\PYG{p}{,} \PYG{l+m+mf}{0.1}\PYG{p}{],} \PYG{n}{fs}\PYG{o}{=}\PYG{n}{samplingRate}\PYG{p}{,} \PYG{n}{title} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}PPG bandpass filtered 0.5\PYGZhy{}7Hz\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{realtimePlotWindowheartrate} \PYG{o}{=} \PYG{n}{RealtimePlotWindow}\PYG{p}{(}\PYG{n}{axes}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mf}{0.1}\PYG{p}{,} \PYG{l+m+mf}{0.1}\PYG{p}{],} \PYG{n}{fs}\PYG{o}{=}\PYG{n}{samplingRate}\PYG{p}{,} \PYG{n}{title} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}heartrate (Lowpass)\PYGZdq{}}\PYG{p}{,} \PYG{n}{hasBPM}\PYG{o}{=}\PYG{k+kc}{True}\PYG{p}{)}
+
+\PYG{n}{axes}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{l+m+mi}{1}\PYG{p}{]}\PYG{o}{.}\PYG{n}{set\PYGZus{}xlabel}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Time (s)\PYGZdq{}}\PYG{p}{)}
+\PYG{n}{fig}\PYG{o}{.}\PYG{n}{tight\PYGZus{}layout}\PYG{p}{()}
+\PYG{n}{all\PYGZus{}plots} \PYG{o}{=} \PYG{p}{[}\PYG{n}{realtimePlotWindow}\PYG{p}{,} \PYG{n}{realtimePlotWindowFiltered}\PYG{p}{,} \PYG{n}{realtimePlotWindowheartrate}\PYG{p}{]}
+
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{update\PYGZus{}all}\PYG{p}{(}\PYG{n}{frame}\PYG{p}{):}
+    \PYG{k}{return} \PYG{p}{[}\PYG{n}{p}\PYG{o}{.}\PYG{n}{update}\PYG{p}{()} \PYG{k}{for} \PYG{n}{p} \PYG{o+ow}{in} \PYG{n}{all\PYGZus{}plots}\PYG{p}{]}
+
+\PYG{n}{fig}\PYG{o}{.}\PYG{n}{tight\PYGZus{}layout}\PYG{p}{()}
+\PYG{n}{ani} \PYG{o}{=} \PYG{n}{animation}\PYG{o}{.}\PYG{n}{FuncAnimation}\PYG{p}{(}\PYG{n}{fig}\PYG{p}{,} \PYG{n}{update\PYGZus{}all}\PYG{p}{,} \PYG{n}{interval}\PYG{o}{=}\PYG{l+m+mi}{100}\PYG{p}{,} \PYG{n}{cache\PYGZus{}frame\PYGZus{}data}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
+
+
+\PYG{n}{fig}\PYG{o}{.}\PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}key\PYGZus{}press\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n}{onKeyPress}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Define Filters}
+\PYG{n}{fs} \PYG{o}{=} \PYG{n}{samplingRate}
+\PYG{n+nb}{filter} \PYG{o}{=} \PYG{n}{iirfp}
+
+\PYG{c+c1}{\PYGZsh{} Bandpass Filter for PPG}
+\PYG{n}{fc} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mf}{0.5}\PYG{p}{,} \PYG{l+m+mi}{7}\PYG{p}{]}
+\PYG{n}{fpython} \PYG{o}{=} \PYG{p}{[}\PYG{n}{fc}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{/} \PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{2}\PYG{p}{,} \PYG{n}{fc}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{]} \PYG{o}{/} \PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{2}\PYG{p}{]} \PYG{c+c1}{\PYGZsh{}Normalised to Nyquist}
+
+\PYG{n}{sosBp} \PYG{o}{=} \PYG{n}{signal}\PYG{o}{.}\PYG{n}{butter}\PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{n}{fpython}\PYG{p}{,} \PYG{n}{btype} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}bandpass\PYGZsq{}}\PYG{p}{,} \PYG{n}{output} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}sos\PYGZsq{}}\PYG{p}{)}
+
+\PYG{n+nb}{print}\PYG{p}{(}\PYG{n}{sosBp}\PYG{p}{)}
+
+\PYG{n}{bandpassFilterStructures} \PYG{o}{=} \PYG{p}{[}
+    \PYG{n+nb}{filter}\PYG{p}{(}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n}{sosBp}
+\PYG{p}{]}
+
+\PYG{n}{BandPassFilter} \PYG{o}{=} \PYG{n}{iir\PYGZus{}chain}\PYG{p}{(}\PYG{n}{bandpassFilterStructures}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Lowpass Filter to make heartbeat detection easier}
+\PYG{n}{fc} \PYG{o}{=} \PYG{l+m+mi}{2}
+\PYG{n}{fpython} \PYG{o}{=} \PYG{n}{fc} \PYG{o}{/} \PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{2} \PYG{c+c1}{\PYGZsh{}Normalised to Nyquist}
+
+\PYG{n}{sosLp} \PYG{o}{=} \PYG{n}{signal}\PYG{o}{.}\PYG{n}{butter}\PYG{p}{(}\PYG{l+m+mi}{2}\PYG{p}{,} \PYG{n}{fpython}\PYG{p}{,} \PYG{n}{btype} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}lowpass\PYGZsq{}}\PYG{p}{,} \PYG{n}{output} \PYG{o}{=} \PYG{l+s+s1}{\PYGZsq{}sos\PYGZsq{}}\PYG{p}{)}
+
+\PYG{n+nb}{print}\PYG{p}{(}\PYG{n}{sosLp}\PYG{p}{)}
+
+\PYG{n}{lowpassFilterStructures} \PYG{o}{=} \PYG{p}{[}
+    \PYG{n+nb}{filter}\PYG{p}{(}\PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{row}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{row} \PYG{o+ow}{in} \PYG{n}{sosLp}
+\PYG{p}{]}
+
+\PYG{n}{LowPassFilter} \PYG{o}{=} \PYG{n}{iir\PYGZus{}chain}\PYG{p}{(}\PYG{n}{lowpassFilterStructures}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Instantiate heartrate monitor}
+\PYG{n}{monitor} \PYG{o}{=} \PYG{n}{Heartrate\PYGZus{}Monitor}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} called for every new sample which has arrived from the Arduino}
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{callBack}\PYG{p}{(}\PYG{n}{data}\PYG{p}{):}
+    \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
+
+    \PYG{c+c1}{\PYGZsh{} send the sample to the plotwindow}
+    \PYG{n}{realtimePlotWindow}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} add any filtering here:}
+    \PYG{n}{data} \PYG{o}{=} \PYG{n}{BandPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{n}{realtimePlotWindowFiltered}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+
+    \PYG{n}{data} \PYG{o}{=} \PYG{n}{LowPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{n}{realtimePlotWindowheartrate}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+
+    \PYG{n}{heartrate} \PYG{o}{=} \PYG{n}{monitor}\PYG{o}{.}\PYG{n}{getHeartrate}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{n}{realtimePlotWindowheartrate}\PYG{o}{.}\PYG{n}{setBpm}\PYG{p}{(}\PYG{n}{heartrate}\PYG{p}{)}
+
+    \PYG{n}{t1} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
+    \PYG{n}{t} \PYG{o}{=} \PYG{p}{(}\PYG{n}{t1} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{t} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{1}\PYG{o}{/}\PYG{n}{fs}\PYG{p}{:}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Callback routine is running slower than sampling interval\PYGZdq{}}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Get the Ardunio board.}
+\PYG{n}{board} \PYG{o}{=} \PYG{n}{Arduino}\PYG{p}{(}\PYG{n}{PORT}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Set the sampling rate in the Arduino}
+\PYG{n}{board}\PYG{o}{.}\PYG{n}{samplingOn}\PYG{p}{(}\PYG{l+m+mi}{1000} \PYG{o}{/} \PYG{n}{samplingRate}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Register the callback which adds the data to the animated plot}
+\PYG{n}{board}\PYG{o}{.}\PYG{n}{analog}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{.}\PYG{n}{register\PYGZus{}callback}\PYG{p}{(}\PYG{n}{callBack}\PYG{p}{)}
+
+\PYG{c+c1}{\PYGZsh{} Enable the callback}
+\PYG{n}{board}\PYG{o}{.}\PYG{n}{analog}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{.}\PYG{n}{enable\PYGZus{}reporting}\PYG{p}{()}
+
+\PYG{c+c1}{\PYGZsh{} show the plot and start the animation}
+\PYG{n}{plt}\PYG{o}{.}\PYG{n}{show}\PYG{p}{()}
+
+\PYG{c+c1}{\PYGZsh{} needs to be called to close the serial port}
+\PYG{n}{board}\PYG{o}{.}\PYG{n}{exit}\PYG{p}{()}
+
+\PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}finished\PYGZdq{}}\PYG{p}{)}
+\end{Verbatim}

@@ -1,0 +1,119 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{numpy}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{np}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{scipy.signal}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{sc}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{speed\PYGZus{}test}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{SpeedTest}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form1}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form1}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form2}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form2}
+\PYG{k+kn}{import}\PYG{+w}{ }\PYG{n+nn}{matplotlib.pyplot}\PYG{+w}{ }\PYG{k}{as}\PYG{+w}{ }\PYG{n+nn}{plt}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{IIR\PYGZus{}form1\PYGZus{}fixedpoint}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{IIR\PYGZus{}form1\PYGZus{}fixedpoint} \PYG{k}{as} \PYG{n}{iirfp}
+
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{IIR\PYGZus{}chain}\PYG{p}{:}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{secondOrderFilters}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters} \PYG{o}{=} \PYG{n}{secondOrderFilters}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{filter}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{}Pass the input through the chain of filters}
+        \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{:}
+            \PYG{n}{x} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{x}\PYG{p}{)}
+        \PYG{k}{return} \PYG{n}{x}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{getImpulseResponse}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{fs}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{}Clear the existing buffers}
+        \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{:}
+            \PYG{n}{f}\PYG{o}{.}\PYG{n}{clearBuffers}\PYG{p}{()}
+
+        \PYG{c+c1}{\PYGZsh{}Ensure num\PYGZus{}samples is long enough to get good resolution}
+        \PYG{n}{num\PYGZus{}samples} \PYG{o}{=} \PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{5}
+
+        \PYG{c+c1}{\PYGZsh{}Define the impulse and impulse response as int if for fixedpoint and float otherwise}
+        \PYG{k}{if} \PYG{n+nb}{isinstance}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{iirfp}\PYG{p}{):}
+            \PYG{n}{impulse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{,} \PYG{n}{dtype}\PYG{o}{=}\PYG{n}{np}\PYG{o}{.}\PYG{n}{int64}\PYG{p}{)}
+            \PYG{n}{impulse}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{=} \PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{.}\PYG{n}{Q}
+            \PYG{n}{impulseResponse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{,} \PYG{n}{dtype}\PYG{o}{=}\PYG{n}{np}\PYG{o}{.}\PYG{n}{int64}\PYG{p}{)}
+            \PYG{n}{out\PYGZus{}dtype} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{int64}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n}{impulse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{)}
+            \PYG{n}{impulse}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{=} \PYG{l+m+mi}{1}
+            \PYG{n}{impulseResponse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{)}
+            \PYG{n}{out\PYGZus{}dtype} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{float64}
+
+        \PYG{c+c1}{\PYGZsh{}Pass the impulse response through the chain of filters}
+        \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{:}
+            \PYG{n}{out} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{,} \PYG{n}{dtype}\PYG{o}{=}\PYG{n}{out\PYGZus{}dtype}\PYG{p}{)}
+            \PYG{k}{for} \PYG{n}{i} \PYG{o+ow}{in} \PYG{n+nb}{range}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{):}
+                \PYG{n}{out}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{impulse}\PYG{p}{[}\PYG{n}{i}\PYG{p}{])} \PYG{k}{if} \PYG{n}{out\PYGZus{}dtype} \PYG{o}{==} \PYG{n}{np}\PYG{o}{.}\PYG{n}{int64} \PYG{k}{else} \PYG{n+nb}{float}\PYG{p}{(}\PYG{n}{impulse}\PYG{p}{[}\PYG{n}{i}\PYG{p}{]))}
+            \PYG{n}{impulse} \PYG{o}{=} \PYG{n}{out}
+
+        \PYG{n}{impulseResponse} \PYG{o}{=} \PYG{n}{impulse}
+
+        \PYG{c+c1}{\PYGZsh{}Create a time axis to return for plotting}
+        \PYG{n}{timeAxis} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{5}\PYG{p}{,} \PYG{n}{num\PYGZus{}samples}\PYG{p}{)}
+
+        \PYG{k}{return} \PYG{n}{impulseResponse}\PYG{p}{,} \PYG{n}{timeAxis}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{getFrequencyResponse}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{fs}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{}Get the impulse response}
+        \PYG{n}{impulseResponse}\PYG{p}{,} \PYG{n}{tx} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{getImpulseResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+
+        \PYG{n}{num\PYGZus{}samples} \PYG{o}{=} \PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{5}
+
+        \PYG{k}{if} \PYG{n+nb}{isinstance}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{iirfp}\PYG{p}{):}
+            \PYG{n}{impulseResponse} \PYG{o}{=} \PYG{n}{impulseResponse} \PYG{o}{/} \PYG{p}{(}\PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{SecondOrderFilters}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]}\PYG{o}{.}\PYG{n}{Q}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{}Take the fourier transform of the impulse response}
+        \PYG{n}{frequencyResponse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{abs}\PYG{p}{(}\PYG{n}{np}\PYG{o}{.}\PYG{n}{fft}\PYG{o}{.}\PYG{n}{fft}\PYG{p}{(}\PYG{n}{impulseResponse}\PYG{p}{))}
+
+        \PYG{c+c1}{\PYGZsh{}Create a frequency axis to return for plotting}
+        \PYG{n}{frequencyAxis} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{linspace}\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,} \PYG{n}{fs}\PYG{p}{,} \PYG{n}{num\PYGZus{}samples}\PYG{p}{,} \PYG{n}{endpoint}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
+
+        \PYG{k}{return} \PYG{n}{frequencyResponse}\PYG{p}{,} \PYG{n}{frequencyAxis}
+
+
+\PYG{k}{if} \PYG{n+nv+vm}{\PYGZus{}\PYGZus{}name\PYGZus{}\PYGZus{}} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}\PYGZus{}\PYGZus{}main\PYGZus{}\PYGZus{}\PYGZdq{}}\PYG{p}{:}
+    \PYG{c+c1}{\PYGZsh{} UNIT TESTS:}
+
+    \PYG{n}{speedTester} \PYG{o}{=} \PYG{n}{SpeedTest}\PYG{p}{()}
+    \PYG{n}{speedTester}\PYG{o}{.}\PYG{n}{testSpeed}\PYG{p}{()}
+
+    \PYG{n}{fs} \PYG{o}{=} \PYG{l+m+mi}{1000} \PYG{c+c1}{\PYGZsh{} Sampling Rate}
+    \PYG{n}{fc} \PYG{o}{=} \PYG{l+m+mi}{100} \PYG{c+c1}{\PYGZsh{} Cutoff Frequency}
+    \PYG{n}{order} \PYG{o}{=} \PYG{l+m+mi}{2} \PYG{c+c1}{\PYGZsh{} filter order}
+    \PYG{n}{Q} \PYG{o}{=} \PYG{l+m+mi}{29} \PYG{c+c1}{\PYGZsh{} Scaling Factor for fixed point}
+    \PYG{n}{sos} \PYG{o}{=} \PYG{n}{sc}\PYG{o}{.}\PYG{n}{butter}\PYG{p}{(}\PYG{n}{order}\PYG{p}{,} \PYG{n}{fc}\PYG{p}{,} \PYG{n}{btype}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}low\PYGZdq{}}\PYG{p}{,} \PYG{n}{fs}\PYG{o}{=}\PYG{n}{fs}\PYG{p}{,} \PYG{n}{output}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}sos\PYGZdq{}}\PYG{p}{)}
+
+    \PYG{n}{form1\PYGZus{}sos} \PYG{o}{=} \PYG{p}{[}\PYG{n}{IIR\PYGZus{}form1}\PYG{p}{(}\PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{sec} \PYG{o+ow}{in} \PYG{n}{sos}\PYG{p}{]}
+    \PYG{n}{form2\PYGZus{}sos} \PYG{o}{=} \PYG{p}{[}\PYG{n}{IIR\PYGZus{}form2}\PYG{p}{(}\PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{])} \PYG{k}{for} \PYG{n}{sec} \PYG{o+ow}{in} \PYG{n}{sos}\PYG{p}{]}
+    \PYG{n}{form1\PYGZus{}fixedpoint\PYGZus{}sos} \PYG{o}{=} \PYG{p}{[}\PYG{n}{iirfp}\PYG{p}{(}\PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{1}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{2}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{4}\PYG{p}{],} \PYG{n}{sec}\PYG{p}{[}\PYG{l+m+mi}{5}\PYG{p}{],} \PYG{n}{Q}\PYG{p}{)} \PYG{k}{for} \PYG{n}{sec} \PYG{o+ow}{in} \PYG{n}{sos}\PYG{p}{]}
+
+    \PYG{n}{df1\PYGZus{}chain} \PYG{o}{=} \PYG{n}{IIR\PYGZus{}chain}\PYG{p}{(}\PYG{n}{form1\PYGZus{}sos}\PYG{p}{)}
+    \PYG{n}{df2\PYGZus{}chain} \PYG{o}{=} \PYG{n}{IIR\PYGZus{}chain}\PYG{p}{(}\PYG{n}{form2\PYGZus{}sos}\PYG{p}{)}
+    \PYG{n}{df1\PYGZus{}fp\PYGZus{}chain} \PYG{o}{=} \PYG{n}{IIR\PYGZus{}chain}\PYG{p}{(}\PYG{n}{form1\PYGZus{}fixedpoint\PYGZus{}sos}\PYG{p}{)}
+
+    \PYG{n}{df1\PYGZus{}impulse\PYGZus{}data}\PYG{p}{,} \PYG{n}{time\PYGZus{}axis} \PYG{o}{=} \PYG{n}{df1\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getImpulseResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{df2\PYGZus{}impulse\PYGZus{}data}\PYG{p}{,} \PYG{n}{\PYGZus{}} \PYG{o}{=} \PYG{n}{df2\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getImpulseResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{df1\PYGZus{}fp\PYGZus{}impulse\PYGZus{}data}\PYG{p}{,} \PYG{n}{\PYGZus{}} \PYG{o}{=} \PYG{n}{df1\PYGZus{}fp\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getImpulseResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{df1\PYGZus{}fp\PYGZus{}impulse\PYGZus{}data} \PYG{o}{=} \PYG{n}{df1\PYGZus{}fp\PYGZus{}impulse\PYGZus{}data} \PYG{o}{/} \PYG{p}{(}\PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n}{Q}\PYG{p}{)}
+
+    \PYG{n}{df1\PYGZus{}frequency\PYGZus{}data}\PYG{p}{,} \PYG{n}{freq\PYGZus{}axis} \PYG{o}{=} \PYG{n}{df1\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getFrequencyResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{df2\PYGZus{}frequency\PYGZus{}data}\PYG{p}{,} \PYG{n}{\PYGZus{}} \PYG{o}{=} \PYG{n}{df2\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getFrequencyResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{df1\PYGZus{}fp\PYGZus{}frequency\PYGZus{}data}\PYG{p}{,} \PYG{n}{\PYGZus{}} \PYG{o}{=} \PYG{n}{df1\PYGZus{}fp\PYGZus{}chain}\PYG{o}{.}\PYG{n}{getFrequencyResponse}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
+
+    \PYG{n}{num\PYGZus{}samples} \PYG{o}{=} \PYG{n+nb}{len}\PYG{p}{(}\PYG{n}{df1\PYGZus{}impulse\PYGZus{}data}\PYG{p}{)}
+    \PYG{n}{impulse} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{zeros}\PYG{p}{(}\PYG{n}{num\PYGZus{}samples}\PYG{p}{)}
+    \PYG{n}{impulse}\PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{=} \PYG{l+m+mf}{1.0}
+    \PYG{n}{scipy\PYGZus{}impulse\PYGZus{}data} \PYG{o}{=} \PYG{n}{sc}\PYG{o}{.}\PYG{n}{sosfilt}\PYG{p}{(}\PYG{n}{sos}\PYG{p}{,} \PYG{n}{impulse}\PYG{p}{)}
+
+    \PYG{n}{half} \PYG{o}{=} \PYG{n}{num\PYGZus{}samples} \PYG{o}{//} \PYG{l+m+mi}{2}
+    \PYG{n}{nyquist\PYGZus{}freqs} \PYG{o}{=} \PYG{n}{freq\PYGZus{}axis}\PYG{p}{[:}\PYG{n}{half}\PYG{p}{]}
+
+    \PYG{n}{\PYGZus{}}\PYG{p}{,} \PYG{n}{h\PYGZus{}scipy} \PYG{o}{=} \PYG{n}{sc}\PYG{o}{.}\PYG{n}{sosfreqz}\PYG{p}{(}\PYG{n}{sos}\PYG{p}{,} \PYG{n}{worN}\PYG{o}{=}\PYG{n}{nyquist\PYGZus{}freqs}\PYG{p}{,} \PYG{n}{fs}\PYG{o}{=}\PYG{n}{fs}\PYG{p}{)}
+    \PYG{n}{scipy\PYGZus{}frequency} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{abs}\PYG{p}{(}\PYG{n}{h\PYGZus{}scipy}\PYG{p}{)}
+
+    \PYG{n}{floor} \PYG{o}{=} \PYG{l+m+mf}{1e\PYGZhy{}12}
+
+    \PYG{n}{df1\PYGZus{}frequency\PYGZus{}db} \PYG{o}{=} \PYG{l+m+mi}{20} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{log10}\PYG{p}{(}\PYG{n}{df1\PYGZus{}frequency\PYGZus{}data}\PYG{p}{[:}\PYG{n}{half}\PYG{p}{]} \PYG{o}{+} \PYG{n}{floor}\PYG{p}{)}
+    \PYG{n}{df2\PYGZus{}frequency\PYGZus{}db} \PYG{o}{=} \PYG{l+m+mi}{20} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{log10}\PYG{p}{(}\PYG{n}{df2\PYGZus{}frequency\PYGZus{}data}\PYG{p}{[:}\PYG{n}{half}\PYG{p}{]} \PYG{o}{+} \PYG{n}{floor}\PYG{p}{)}
+    \PYG{n}{df1\PYGZus{}fp\PYGZus{}frequency\PYGZus{}db} \PYG{o}{=} \PYG{l+m+mi}{20} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{log10}\PYG{p}{(}\PYG{n}{df1\PYGZus{}fp\PYGZus{}frequency\PYGZus{}data}\PYG{p}{[:}\PYG{n}{half}\PYG{p}{]} \PYG{o}{+} \PYG{n}{floor}\PYG{p}{)}
+    \PYG{n}{scipy\PYGZus{}frequency\PYGZus{}db} \PYG{o}{=} \PYG{l+m+mi}{20} \PYG{o}{*} \PYG{n}{np}\PYG{o}{.}\PYG{n}{log10}\PYG{p}{(}\PYG{n}{scipy\PYGZus{}frequency} \PYG{o}{+} \PYG{n}{floor}\PYG{p}{)}
+
+\end{Verbatim}

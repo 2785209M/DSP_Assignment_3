@@ -1,0 +1,83 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{Heartrate\PYGZus{}Monitor}\PYG{p}{:}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{fs}\PYG{p}{,} \PYG{n}{window\PYGZus{}size} \PYG{o}{=} \PYG{l+m+mi}{5}\PYG{p}{,} \PYG{n}{min\PYGZus{}peak\PYGZus{}height} \PYG{o}{=} \PYG{l+m+mf}{0.001}\PYG{p}{,} \PYG{n}{reset\PYGZus{}time} \PYG{o}{=} \PYG{l+m+mi}{3}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p0} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p1} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p2} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs} \PYG{o}{=} \PYG{n}{fs}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{cooldown} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{heartrate} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{has\PYGZus{}first\PYGZus{}peak} \PYG{o}{=} \PYG{k+kc}{False}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{min\PYGZus{}peak\PYGZus{}height} \PYG{o}{=} \PYG{n}{min\PYGZus{}peak\PYGZus{}height}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{min\PYGZus{}interval} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{60} \PYG{o}{/} \PYG{l+m+mi}{220}\PYG{p}{)}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{max\PYGZus{}interval} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{fs} \PYG{o}{*} \PYG{l+m+mi}{60} \PYG{o}{/} \PYG{l+m+mi}{40}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Number of iterations to wait before resetting the buffer}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{reset\PYGZus{}samples} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{reset\PYGZus{}time} \PYG{o}{*} \PYG{n}{fs}\PYG{p}{)}
+
+        \PYG{c+c1}{\PYGZsh{} Circular Buffer for inter\PYGZhy{}beat intervals}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{window\PYGZus{}size} \PYG{o}{=} \PYG{n}{window\PYGZus{}size}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}buffer} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{*} \PYG{n}{window\PYGZus{}size}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}count} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}sum} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{getHeartrate}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x}\PYG{p}{):}
+        \PYG{c+c1}{\PYGZsh{}Add the new sample}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p0} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p1}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p1} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p2}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p2} \PYG{o}{=} \PYG{n}{x}
+
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{+=} \PYG{l+m+mi}{1}
+
+        \PYG{c+c1}{\PYGZsh{}Decrement counter by 1 every sample}
+        \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{cooldown} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{0}\PYG{p}{:}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{cooldown} \PYG{o}{\PYGZhy{}=} \PYG{l+m+mi}{1}
+
+        \PYG{c+c1}{\PYGZsh{}if p0 \PYGZlt{} p1 \PYGZgt{} p2 then p1 is a local maximum (peak)}
+        \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{cooldown} \PYG{o}{==} \PYG{l+m+mi}{0} \PYG{o+ow}{and} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p0} \PYG{o}{\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p1} \PYG{o}{\PYGZgt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p2} \PYG{o+ow}{and} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{p1} \PYG{o}{\PYGZgt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{min\PYGZus{}peak\PYGZus{}height}\PYG{p}{:}
+
+            \PYG{k}{if} \PYG{o+ow}{not} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{has\PYGZus{}first\PYGZus{}peak}\PYG{p}{:}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{has\PYGZus{}first\PYGZus{}peak} \PYG{o}{=} \PYG{k+kc}{True}
+
+            \PYG{k}{elif} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{min\PYGZus{}interval} \PYG{o}{\PYGZlt{}=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{\PYGZlt{}=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{max\PYGZus{}interval}\PYG{p}{:}
+                \PYG{c+c1}{\PYGZsh{} Update running sum with new interval time}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}sum} \PYG{o}{\PYGZhy{}=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}buffer}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index}\PYG{p}{]}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}sum} \PYG{o}{+=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter}
+                \PYG{c+c1}{\PYGZsh{} Replace the oldest value in the buffer with the newest}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}buffer}\PYG{p}{[}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index}\PYG{p}{]} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter}
+
+
+                \PYG{c+c1}{\PYGZsh{} If buf\PYGZus{}index = window\PYGZus{}size, wrap back around to zero}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index} \PYG{o}{=} \PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index} \PYG{o}{+} \PYG{l+m+mi}{1}\PYG{p}{)} \PYG{o}{\PYGZpc{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{window\PYGZus{}size}
+                \PYG{c+c1}{\PYGZsh{} buf\PYGZus{}count keeps track of how many slots in the buffer have been filled}
+                \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}count} \PYG{o}{\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{window\PYGZus{}size}\PYG{p}{:}
+                    \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}count} \PYG{o}{+=} \PYG{l+m+mi}{1}
+
+                \PYG{c+c1}{\PYGZsh{} Calculate the average from the last 5 samples}
+                \PYG{n}{average\PYGZus{}interval} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}sum} \PYG{o}{/} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}count}
+                \PYG{c+c1}{\PYGZsh{} calculate heartrate using the average}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{heartrate} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nb}{round}\PYG{p}{(}\PYG{l+m+mf}{60.0} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{fs} \PYG{o}{/} \PYG{n}{average\PYGZus{}interval}\PYG{p}{))}
+
+            \PYG{c+c1}{\PYGZsh{}reset index counter}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{=} \PYG{l+m+mi}{0}
+            \PYG{c+c1}{\PYGZsh{}cooldown limits heartrate to 220bpm for fs}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{cooldown} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{min\PYGZus{}interval}
+
+        \PYG{c+c1}{\PYGZsh{} Reset everything}
+        \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{\PYGZgt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{reset\PYGZus{}samples}\PYG{p}{:}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{heartrate} \PYG{o}{=} \PYG{l+m+mi}{0}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}count} \PYG{o}{=} \PYG{l+m+mi}{0}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buf\PYGZus{}index} \PYG{o}{=} \PYG{l+m+mi}{0}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}sum} \PYG{o}{=} \PYG{l+m+mi}{0}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{has\PYGZus{}first\PYGZus{}peak} \PYG{o}{=} \PYG{k+kc}{False}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{interval\PYGZus{}buffer} \PYG{o}{=} \PYG{p}{[}\PYG{l+m+mi}{0}\PYG{p}{]} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{window\PYGZus{}size}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{indexCounter} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+        \PYG{c+c1}{\PYGZsh{}and return current heartrate}
+        \PYG{k}{return} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{heartrate}
+\end{Verbatim}

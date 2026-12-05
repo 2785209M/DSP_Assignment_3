@@ -115,14 +115,14 @@ if __name__ == "__main__":
     df1_fp_frequency_db = 20 * np.log10(df1_fp_frequency_data[:half] + floor)
     scipy_frequency_db = 20 * np.log10(scipy_frequency + floor)
 
-    # DISCLAIMER: AI was used to generate the Code to check the error between the custom methods and ScipPy and to plot the data from the unit tests ===========
+    # DISCLAIMER: AI was used to write the Code to check the error between the custom methods and ScipPy and to plot the data from the unit tests ===========
     # Error Checking vs. SciPy Reference
     methods = {
         "DF1":            (df1_impulse_data,    df1_frequency_data[:half],    df1_frequency_db),
         "DF2":            (df2_impulse_data,    df2_frequency_data[:half],    df2_frequency_db),
         "DF1_fixedpoint": (df1_fp_impulse_data, df1_fp_frequency_data[:half], df1_fp_frequency_db),
     }
-
+    print("-",72)
     print(f"\n{'Method':<16} | {'Max Impulse Err':<16} | {'Max Freq Err (Lin)':<18} | {'Max Freq Err (dB)':<17}")
     for name, (imp, freq_lin, freq_db) in methods.items():
         max_imp_err = np.max(np.abs(imp - scipy_impulse_data))

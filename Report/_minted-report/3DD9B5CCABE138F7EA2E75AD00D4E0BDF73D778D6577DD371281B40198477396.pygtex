@@ -1,0 +1,24 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{\PYGZsh{} IIR Filter class Direct form 2}
+\PYG{k}{class}\PYG{+w}{ }\PYG{n+nc}{IIR\PYGZus{}form2}\PYG{p}{:}
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf+fm}{\PYGZus{}\PYGZus{}init\PYGZus{}\PYGZus{}}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{b0}\PYG{p}{,} \PYG{n}{b1}\PYG{p}{,} \PYG{n}{b2}\PYG{p}{,} \PYG{n}{a1}\PYG{p}{,} \PYG{n}{a2}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b0} \PYG{o}{=} \PYG{n}{b0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b1} \PYG{o}{=} \PYG{n}{b1}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b2} \PYG{o}{=} \PYG{n}{b2}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{a1} \PYG{o}{=} \PYG{n}{a1}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{a2} \PYG{o}{=} \PYG{n}{a2}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer2} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{filter}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{x}\PYG{p}{):}
+        \PYG{n}{acc\PYGZus{}input} \PYG{o}{=} \PYG{n}{x} \PYG{o}{\PYGZhy{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{a1} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1} \PYG{o}{\PYGZhy{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{a2} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer2}
+        \PYG{n}{acc\PYGZus{}output} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b0} \PYG{o}{*} \PYG{n}{acc\PYGZus{}input} \PYG{o}{+} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b1} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1} \PYG{o}{+} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{b2} \PYG{o}{*} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer2}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer2} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1} \PYG{o}{=} \PYG{n}{acc\PYGZus{}input}
+        \PYG{k}{return} \PYG{n}{acc\PYGZus{}output}
+
+    \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{clearBuffers}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{):}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer1} \PYG{o}{=} \PYG{l+m+mi}{0}
+        \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer2} \PYG{o}{=} \PYG{l+m+mi}{0}
+
+\end{Verbatim}

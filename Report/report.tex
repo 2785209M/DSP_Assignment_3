@@ -221,20 +221,593 @@ Looking at the frequency spectrum of our raw and filtered signal, it can be seen
 
 \newpage
 \onecolumn
+\section*{AI Use}
+In this project we used AI to write code in three places: To write data which we already calculated to an LCD Screen, to implement hotkeys for saving data from our waveform graphs for analyses, and to compare the output from our three custom methods against eachother and SciPy in the Unit Testing Section in IIR\_chain.py. These sections are clearly marked in our code.
+We have removed the sections of code written with AI from the appendix of this report.
+
+Version: Gemini 4 Neon
+
+Publisher: Google
+
 \section{Appendix}
 
-\subsection{PPG Plotting}
+\subsection{IIR Chain (And Unit Tests)}
 \begin{minted}{python}
+import numpy as np
+import scipy.signal as sc
+from speed_test import SpeedTest
+from IIR_form1 import IIR_form1
+from IIR_form2 import IIR_form2
+import matplotlib.pyplot as plt
+from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iirfp
+
+class IIR_chain:
+    def __init__(self, secondOrderFilters):
+        self.SecondOrderFilters = secondOrderFilters
+
+    def filter(self, x):
+        #Pass the input through the chain of filters
+        for f in self.SecondOrderFilters:
+            x = f.filter(x)
+        return x
+
+    def getImpulseResponse(self, fs):
+        #Clear the existing buffers
+        for f in self.SecondOrderFilters:
+            f.clearBuffers()
+
+        #Ensure num_samples is long enough to get good resolution
+        num_samples = fs * 5
+
+        #Define the impulse and impulse response as int if for fixedpoint and float otherwise
+        if isinstance(self.SecondOrderFilters[0], iirfp):
+            impulse = np.zeros(num_samples, dtype=np.int64)
+            impulse[0] = 1 << self.SecondOrderFilters[0].Q
+            impulseResponse = np.zeros(num_samples, dtype=np.int64)
+            out_dtype = np.int64
+        else:
+            impulse = np.zeros(num_samples)
+            impulse[0] = 1
+            impulseResponse = np.zeros(num_samples)
+            out_dtype = np.float64
+
+        #Pass the impulse response through the chain of filters
+        for f in self.SecondOrderFilters:
+            out = np.zeros(num_samples, dtype=out_dtype)
+            for i in range(num_samples):
+                out[i] = f.filter(int(impulse[i]) if out_dtype == np.int64 else float(impulse[i]))
+            impulse = out
+
+        impulseResponse = impulse
+
+        #Create a time axis to return for plotting
+        timeAxis = np.linspace(0, 5, num_samples)
+
+        return impulseResponse, timeAxis
+
+    def getFrequencyResponse(self, fs):
+        #Get the impulse response
+        impulseResponse, tx = self.getImpulseResponse(fs)
+
+        num_samples = fs * 5
+
+        if isinstance(self.SecondOrderFilters[0], iirfp):
+            impulseResponse = impulseResponse / (1 << self.SecondOrderFilters[0].Q)
+
+        #Take the fourier transform of the impulse response
+        frequencyResponse = np.abs(np.fft.fft(impulseResponse))
+
+        #Create a frequency axis to return for plotting
+        frequencyAxis = np.linspace(0, fs, num_samples, endpoint=False)
+
+        return frequencyResponse, frequencyAxis
+
+
+if __name__ == "__main__":
+    # UNIT TESTS:
+
+    speedTester = SpeedTest()
+    speedTester.testSpeed()
+
+    fs = 1000 # Sampling Rate
+    fc = 100 # Cutoff Frequency
+    order = 2 # filter order
+    Q = 29 # Scaling Factor for fixed point
+    sos = sc.butter(order, fc, btype="low", fs=fs, output="sos")
+
+    form1_sos = [IIR_form1(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
+    form2_sos = [IIR_form2(sec[0], sec[1], sec[2], sec[4], sec[5]) for sec in sos]
+    form1_fixedpoint_sos = [iirfp(sec[0], sec[1], sec[2], sec[4], sec[5], Q) for sec in sos]
+
+    df1_chain = IIR_chain(form1_sos)
+    df2_chain = IIR_chain(form2_sos)
+    df1_fp_chain = IIR_chain(form1_fixedpoint_sos)
+
+    df1_impulse_data, time_axis = df1_chain.getImpulseResponse(fs)
+    df2_impulse_data, _ = df2_chain.getImpulseResponse(fs)
+    df1_fp_impulse_data, _ = df1_fp_chain.getImpulseResponse(fs)
+    df1_fp_impulse_data = df1_fp_impulse_data / (1 << Q)
+
+    df1_frequency_data, freq_axis = df1_chain.getFrequencyResponse(fs)
+    df2_frequency_data, _ = df2_chain.getFrequencyResponse(fs)
+    df1_fp_frequency_data, _ = df1_fp_chain.getFrequencyResponse(fs)
+
+    num_samples = len(df1_impulse_data)
+    impulse = np.zeros(num_samples)
+    impulse[0] = 1.0
+    scipy_impulse_data = sc.sosfilt(sos, impulse)
+
+    half = num_samples // 2
+    nyquist_freqs = freq_axis[:half]
+
+    _, h_scipy = sc.sosfreqz(sos, worN=nyquist_freqs, fs=fs)
+    scipy_frequency = np.abs(h_scipy)
+
+    floor = 1e-12
+
+    df1_frequency_db = 20 * np.log10(df1_frequency_data[:half] + floor)
+    df2_frequency_db = 20 * np.log10(df2_frequency_data[:half] + floor)
+    df1_fp_frequency_db = 20 * np.log10(df1_fp_frequency_data[:half] + floor)
+    scipy_frequency_db = 20 * np.log10(scipy_frequency + floor)
 
 \end{minted}
 
-
-\subsection{IIR Filter Implementation}
+\subsection{Speed Tests}
 \begin{minted}{python}
+import time
+import numpy as np
+from scipy import signal
+from IIR_form1 import IIR_form1 as iir1
+from IIR_form2 import IIR_form2 as iir2
+from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iir1fp
+
+class SpeedTest:
+    def __init__(self, fs=1000, fc=100, Q=29, order=2, bandtype="lowpass", N=100_000):
+        # Design the filter
+        self.fs = fs
+        self.fc = fc
+        # Convert fc to array in case using pass/stop bands with several cutoffs
+        fpython = np.asarray(fc) / (fs / 2)
+        self.sos = signal.butter(order, fpython, btype=bandtype, output="sos")
+
+        # Pre-generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)
+        self.N = N
+        self.Q = Q
+        rng = np.random.default_rng(0)
+        # Create a numpy array of random floats between 0.0 and 1.0
+        self.signal_np = rng.random(N)
+        # Convert the numpy array to a python list
+        self.sig = self.signal_np.tolist()
+
+    # Helper to time any single-sample filter chain
+    def benchmark_chain(self, name, make_stages, samples, runs=5):
+        times = []
+        for _ in range(runs):
+            stages = make_stages()
+            is_fp = isinstance(stages[0], iir1fp)
+
+            t0 = time.perf_counter()
+            if is_fp:
+                run_samples = [int(round(x * (1 << self.Q))) for x in samples]
+            else:
+                run_samples = samples
+
+            for x in run_samples:
+                val = x
+                for f in stages:
+                    val = f.filter(val)
+            t1 = time.perf_counter()
+            times.append(t1 - t0)
+
+        best = min(times)
+        us_per_sample = (best / len(samples)) * 1e6
+        print(f"{name:<26} | {best*1000:7.2f} ms total | {us_per_sample:6.3f} µs/sample")
+
+    def testSpeed(self):
+        # Run benchmarks
+        print(f"Benchmarking {self.N:,} samples (real-time budget at 200 Hz = {1e6/self.fs:.0f} µs/sample)\n")
+
+        self.benchmark_chain(
+            "IIR Direct Form 1 (float)",
+            lambda: [iir1(row[0], row[1], row[2], row[4], row[5]) for row in self.sos],
+            self.sig,
+        )
+
+        self.benchmark_chain(
+            "IIR Direct Form 2 (float)",
+            lambda: [iir2(row[0], row[1], row[2], row[4], row[5]) for row in self.sos],
+            self.sig,
+        )
+
+        self.benchmark_chain(
+            f"IIR Direct Form 1 (Q{self.Q})",
+            lambda: [iir1fp(row[0], row[1], row[2], row[4], row[5]) for row in self.sos],
+            self.sig,
+        )
+
+        # SciPy C-implemented reference
+        scipy_times = []
+        for _ in range(5):
+            t0 = time.perf_counter()
+            _ = signal.sosfilt(self.sos, self.signal_np)
+            scipy_times.append(time.perf_counter() - t0)
+        best_scipy = min(scipy_times)
+        print(f"{'SciPy sosfilt (C array)':<26} | {best_scipy*1000:7.2f} ms total | {best_scipy/self.N*1e6:6.3f} µs/sample")
+
+if __name__ == "__main__":
+    tester = SpeedTest()
+    tester.testSpeed()
+\end{minted}
+
+\subsection{IIR Direct Form 1}
+\begin{minted}{python}
+# IIR filter class Direct Form 1
+class IIR_form1:
+    def __init__(self, b0, b1, b2, a1, a2):
+        
+        self.b0 = b0
+        self.b1 = b1
+        self.b2 = b2
+        self.a1 = a1
+        self.a2 = a2
+
+        self.bufferX1 = 0
+        self.bufferX2 = 0
+        self.bufferY1 = 0
+        self.bufferY2 = 0
+
+    def filter(self, x):
+        accumulator = x * self.b0 + self.bufferX1 * self.b1 + self.bufferX2 * self.b2 - self.bufferY1 * self.a1 - self.bufferY2 * self.a2
+
+        self.bufferX2 = self.bufferX1
+        self.bufferX1 = x
+        self.bufferY2 = self.bufferY1
+        self.bufferY1 = accumulator
+        return accumulator
+
+    def clearBuffers(self):
+        self.bufferX1 = 0
+        self.bufferX2 = 0
+        self.bufferY1 = 0
+        self.bufferY2 = 0
+\end{minted}
+
+\subsection{IIR Direct Form 2}
+\begin{minted}{python}
+# IIR Filter class Direct form 2
+class IIR_form2:
+    def __init__(self, b0, b1, b2, a1, a2):
+        self.b0 = b0
+        self.b1 = b1
+        self.b2 = b2
+        self.a1 = a1
+        self.a2 = a2
+        self.buffer1 = 0
+        self.buffer2 = 0
+
+    def filter(self, x):
+        acc_input = x - self.a1 * self.buffer1 - self.a2 * self.buffer2
+        acc_output = self.b0 * acc_input + self.b1 * self.buffer1 + self.b2 * self.buffer2
+        self.buffer2 = self.buffer1
+        self.buffer1 = acc_input
+        return acc_output
+
+    def clearBuffers(self):
+        self.buffer1 = 0
+        self.buffer2 = 0
 
 \end{minted}
 
+\subsection{IIR Direct Form 1 Fixed Point}
+\begin{minted}{python}
+# IIR filter class Direct Form 1
+class IIR_form1_fixedpoint:
+    def __init__(self, b0, b1, b2, a1, a2, Q=29):
+        scale = 1 << Q
+        self.b0 = int(round(b0 * scale))
+        self.b1 = int(round(b1 * scale))
+        self.b2 = int(round(b2 * scale))
+        self.a1 = int(round(a1 * scale))
+        self.a2 = int(round(a2 * scale))
+
+        self.Q = int(Q)
+        self.half = 1 << (self.Q - 1)  # Must be an int, not 0.5
+
+        self.bufferX1 = 0
+        self.bufferX2 = 0
+        self.bufferY1 = 0
+        self.bufferY2 = 0
+
+    def filter(self, x):
+        # This accumulater becomes an integer of order 2 * Q (e.g Q = 32 means acc becomes an int64 etc.)
+        accumulator = x * self.b0 + self.bufferX1 * self.b1 + self.bufferX2 * self.b2 - self.bufferY1 * self.a1 - self.bufferY2 * self.a2
+
+        # Scale the output back down to int32 (add half to make this a rounding operation instead of a flooring operation)
+        y = (accumulator + self.half) >> self.Q
+
+        self.bufferX2 = self.bufferX1
+        self.bufferX1 = x
+        self.bufferY2 = self.bufferY1
+        self.bufferY1 = y
+        return y
+
+    def clearBuffers(self):
+        self.bufferX1 = 0
+        self.bufferX2 = 0
+        self.bufferY1 = 0
+        self.bufferY2 = 0
+
+\end{minted}
 
 \subsection{Heartbeat detection}
+\begin{minted}{python}
+class Heartrate_Monitor:
+    def __init__(self, fs, window_size = 5, min_peak_height = 0.001, reset_time = 3):
+        self.p0 = 0
+        self.p1 = 0
+        self.p2 = 0
+        self.fs = fs
+
+        self.cooldown = 0
+        self.indexCounter = 0
+        self.heartrate = 0
+        self.has_first_peak = False
+
+        self.min_peak_height = min_peak_height
+        self.min_interval = int(fs * 60 / 220)
+        self.max_interval = int(fs * 60 / 40)
+
+        # Number of iterations to wait before resetting the buffer
+        self.reset_samples = int(reset_time * fs)
+
+        # Circular Buffer for inter-beat intervals
+        self.window_size = window_size
+        self.interval_buffer = [0] * window_size
+        self.buf_index = 0
+        self.buf_count = 0
+        self.interval_sum = 0
+        
+
+    def getHeartrate(self, x):
+        #Add the new sample
+        self.p0 = self.p1
+        self.p1 = self.p2
+        self.p2 = x
+
+        self.indexCounter += 1
+
+        #Decrement counter by 1 every sample
+        if self.cooldown > 0:
+            self.cooldown -= 1
+
+        #if p0 < p1 > p2 then p1 is a local maximum (peak)
+        if self.cooldown == 0 and self.p0 < self.p1 > self.p2 and self.p1 > self.min_peak_height:
+
+            if not self.has_first_peak:
+                self.has_first_peak = True
+
+            elif self.min_interval <= self.indexCounter <= self.max_interval:
+                # Update running sum with new interval time
+                self.interval_sum -= self.interval_buffer[self.buf_index]
+                self.interval_sum += self.indexCounter
+                # Replace the oldest value in the buffer with the newest
+                self.interval_buffer[self.buf_index] = self.indexCounter
+                
+
+                # If buf_index = window_size, wrap back around to zero
+                self.buf_index = (self.buf_index + 1) % self.window_size
+                # buf_count keeps track of how many slots in the buffer have been filled
+                if self.buf_count < self.window_size:
+                    self.buf_count += 1
+
+                # Calculate the average from the last 5 samples
+                average_interval = self.interval_sum / self.buf_count
+                # calculate heartrate using the average
+                self.heartrate = int(round(60.0 * self.fs / average_interval))
+
+            #reset index counter
+            self.indexCounter = 0
+            #cooldown limits heartrate to 220bpm for fs
+            self.cooldown = self.min_interval
+
+        # Reset everything
+        if self.indexCounter > self.reset_samples:
+            self.heartrate = 0
+            self.buf_count = 0
+            self.buf_index = 0
+            self.interval_sum = 0
+            self.has_first_peak = False
+            self.interval_buffer = [0] * self.window_size
+            self.indexCounter = 0
+
+        #and return current heartrate
+        return self.heartrate
+\end{minted}
+
+\subsection{Realtime Plotting}
+\begin{minted}{python}
+#!/usr/bin/python3
+
+from pyfirmata2 import Arduino, STRING_DATA, util
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
+from scipy import signal
+from IIR_form2 import IIR_form2 as iir2
+from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iirfp
+from IIR_chain import IIR_chain as iir_chain
+from heartrate_monitor import Heartrate_Monitor
+import time
+
+# Realtime oscilloscope at a sampling rate of 100Hz
+# It displays analog channel 0.
+# You can plot multiple chnannels just by instantiating
+# more RealtimePlotWindow instances and registering
+# callbacks from the other channels.
+# Copyright (c) 2018-2020, Bernd Porr <mail@berndporr.me.uk>
+# see LICENSE file.
+
+PORT = Arduino.AUTODETECT
+#PORT = '/dev/ttyUSB0'
+
+# sampling rate: 200Hz
+samplingRate = 200
+plotBuffer = 1000
+
+# Creates a scrolling data display
+class RealtimePlotWindow:
+
+    def __init__(self, ax, axisLimits, fs = samplingRate,  buffer_size = plotBuffer, title="Signal", hasBPM = False):
+        self.lcd_counter = 0
+        self.fs = fs
+        self.buffer_size = buffer_size
+        self.time_axis = np.arange(self.buffer_size) / self.fs
+
+        # create a plot window
+        self.ax = ax
+        # that's our plotbuffer
+        self.plotbuffer = np.zeros(self.buffer_size)
+        # create an empty line
+        self.line, = self.ax.plot(self.time_axis, self.plotbuffer)
+        # axis
+        self.ax.set_ylim(axisLimits[0], axisLimits[1])
+        self.ax.set_ylabel("Amplitude (0.01 = 50mV)")
+        self.base_title = title
+        # initialize bpm to 0
+        self.current_bpm = 0
+        self.hasBPM = hasBPM
+        # That's our ringbuffer which accumluates the samples
+        # It's emptied every time when the plot window below
+        # does a repaint
+        self.ringbuffer = []
+        # add any initialisation code here (filters etc)
+
+    # updates the plot
+    def update(self):
+        # add new data to the buffer
+        self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)
+        # only keep the 500 newest ones and discard the old ones
+        self.plotbuffer = self.plotbuffer[-self.buffer_size:]
+        self.ringbuffer = []
+        # set the new 500 points of channel 9
+        self.line.set_ydata(self.plotbuffer)
+
+
+    def setBpm(self, bpm):
+        self.current_bpm = bpm
+
+    # appends data to the ringbuffer
+    def addData(self, v):
+        self.ringbuffer.append(v)
+
+    # saves the last n_samples (default 150 = 0.75s at 200Hz) from plotbuffer
+    def saveSegment(self, n_samples=plotBuffer, filename="ppg_template.npy"):
+        # Flush any pending ringbuffer samples first so we have the newest data
+        if self.ringbuffer:
+            self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-self.buffer_size:]
+            self.ringbuffer = []
+        segment = self.plotbuffer[-n_samples:].copy()
+        np.save(filename, segment)
+        np.savetxt(filename.replace(".npy", ".csv"), segment, delimiter=",")
+        print(f"Saved {len(segment)} samples to {filename} and .csv")
+
+# Create an instance of an animated scrolling window
+fig, axes = plt.subplots(3, 1, figsize=(10,  6), sharex = True)
+axes = np.atleast_1d(axes)
+
+# To plot more channels just create more instances and add callback handlers below
+realtimePlotWindow = RealtimePlotWindow(axes[0], [0, 0.5], fs=samplingRate ,title="Raw PPG")
+realtimePlotWindowFiltered = RealtimePlotWindow(axes[1], [-0.1, 0.1], fs=samplingRate, title = "PPG bandpass filtered 0.5-7Hz")
+realtimePlotWindowheartrate = RealtimePlotWindow(axes[2], [-0.1, 0.1], fs=samplingRate, title = "heartrate (Lowpass)", hasBPM=True)
+
+axes[-1].set_xlabel("Time (s)")
+fig.tight_layout()
+all_plots = [realtimePlotWindow, realtimePlotWindowFiltered, realtimePlotWindowheartrate]
+
+def update_all(frame):
+    return [p.update() for p in all_plots]
+
+fig.tight_layout()
+ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
+
+
+fig.canvas.mpl_connect("key_press_event", onKeyPress)
+
+# Define Filters
+fs = samplingRate
+filter = iirfp
+
+# Bandpass Filter for PPG
+fc = [0.5, 7] 
+fpython = [fc[0] / fs * 2, fc[1] / fs * 2] #Normalised to Nyquist
+
+sosBp = signal.butter(2, fpython, btype = 'bandpass', output = 'sos')
+
+print(sosBp)
+
+bandpassFilterStructures = [
+    filter(row[0], row[1], row[2], row[4], row[5]) for row in sosBp
+]
+
+BandPassFilter = iir_chain(bandpassFilterStructures)
+
+# Lowpass Filter to make heartbeat detection easier
+fc = 2
+fpython = fc / fs * 2 #Normalised to Nyquist
+
+sosLp = signal.butter(2, fpython, btype = 'lowpass', output = 'sos')
+
+print(sosLp)
+
+lowpassFilterStructures = [
+    filter(row[0], row[1], row[2], row[4], row[5]) for row in sosLp
+]
+
+LowPassFilter = iir_chain(lowpassFilterStructures)
+
+# Instantiate heartrate monitor
+monitor = Heartrate_Monitor(fs)
+
+# called for every new sample which has arrived from the Arduino
+def callBack(data):
+    t0 = time.perf_counter()
+
+    # send the sample to the plotwindow
+    realtimePlotWindow.addData(data)
+    # add any filtering here:
+    data = BandPassFilter.filter(data)
+    realtimePlotWindowFiltered.addData(data)
+
+    data = LowPassFilter.filter(data)
+    realtimePlotWindowheartrate.addData(data)
+
+    heartrate = monitor.getHeartrate(data)
+    realtimePlotWindowheartrate.setBpm(heartrate)
+
+    t1 = time.perf_counter()
+    t = (t1 - t0)
+    if t > 1/fs:
+        print("Callback routine is running slower than sampling interval")
+
+# Get the Ardunio board.
+board = Arduino(PORT)
+
+# Set the sampling rate in the Arduino
+board.samplingOn(1000 / samplingRate)
+
+# Register the callback which adds the data to the animated plot
+board.analog[0].register_callback(callBack)
+
+# Enable the callback
+board.analog[0].enable_reporting()
+
+# show the plot and start the animation
+plt.show()
+
+# needs to be called to close the serial port
+board.exit()
+
+print("finished")
+\end{minted}
 
 \end{document}
