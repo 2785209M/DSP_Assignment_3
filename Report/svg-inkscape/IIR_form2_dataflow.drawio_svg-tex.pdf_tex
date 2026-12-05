@@ -62,9 +62,9 @@
     \put(0,0){\includegraphics[width=\unitlength,page=4]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
     \put(0.05555556,0.57222222){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}x(n)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=5]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
-    \put(0.34065926,0.44074074){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot-a_1\)\end{tabular}}}}%
+    \put(0.40065926,0.44074074){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot-a_1\)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=6]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
-    \put(0.27584445,0.11666667){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot-a_2\)\end{tabular}}}}%
+    \put(0.30584445,0.11666667){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot-a_2\)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=7]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
     \put(0.94444444,0.57222222){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}y(n)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=8]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
@@ -72,7 +72,7 @@
     \put(0,0){\includegraphics[width=\unitlength,page=9]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
     \put(0.62417408,0.41296296){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot b_1\)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=10]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
-    \put(0.52232223,0.56814815){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot b_0\)\end{tabular}}}}%
+    \put(0.52232223,0.5514815){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}\(\cdot b_0\)\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=11]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
     \put(0.7037037,0.52222222){\color[rgb]{0.10588235,0.12156863,0.14117647}\makebox(0,0)[t]{\lineheight{1.25}\smash{\begin{tabular}[t]{c}+\end{tabular}}}}%
     \put(0,0){\includegraphics[width=\unitlength,page=12]{IIR_form2_dataflow.drawio_svg-tex.pdf}}%
