@@ -1,9 +1,9 @@
-PWD /home/james/DSP/dsp_assignment_3/Report
+PWD /home/ewan/Documents/DSP/DSP_Assignment_3/Report
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/james/DSP/dsp_assignment_3/Report/report.tex
+INPUT /home/ewan/Documents/DSP/DSP_Assignment_3/Report/report.tex
 OUTPUT report.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
@@ -239,6 +239,8 @@ INPUT ./frequencySpectrum.svg
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
@@ -253,6 +255,8 @@ INPUT ./frequencySpectrumZoomed.svg
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex

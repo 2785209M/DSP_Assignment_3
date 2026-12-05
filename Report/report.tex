@@ -143,8 +143,14 @@ For the fixed-point filter, the input signal is converted to integer-Q format in
     \small{Hardware: AMD Ryzen 5 3600X 6-Core Processor (up to 4.41 GHz boost clock) running Linux}
 \end{table}
 
-\subsection{checking that callback is faster than sampling interval}
+\subsection{Checking callback routine against sampling period}
+In order to check that the callback is faster than the sampling interval, we start a timer at the beginning of the callback and stop the timer after
+the callback has finished processing the sample. The elapsed time is compared against the sampling period $T_s = 1/f_s$, printing a warning if execution exceeds $T_s$.
 
+In realtime digital signal processing, it is crucial that the callback routine runs faster than the sampling period. This is because the digital filter
+maths assumes that it is receiving samples at a known rate. If a callback overruns $1/f_s$, samples can be missed, queued late, or, if callbacks nest
+without bounds, push context repeatedly onto the call stack until a stack overflow crashes the program. To keep execution below $1/f_s$, 
+we also optimised the processing pipeline by
 
 \section{Heartrate Monitoring}
 
