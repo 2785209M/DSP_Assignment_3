@@ -3,7 +3,7 @@ import numpy as np
 from scipy import signal
 from IIR_form1 import IIR_form1 as iir1
 from IIR_form2 import IIR_form2 as iir2
-from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iir1Fixedpoint
+from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iir1fp
 
 class SpeedTest:
     def __init__(self, fs=1000, fc=100, Q=29, order=2, bandtype="lowpass", N=100_000):
@@ -21,15 +21,21 @@ class SpeedTest:
         self.signal_np = rng.random(N)
         # Convert the numpy array to a python list
         self.sig = self.signal_np.tolist()
-        self.sig_fixed = [int(round(x * (1 << self.Q))) for x in self.sig]
 
     # 3. Helper to time any single-sample filter chain
     def benchmark_chain(self, name, make_stages, samples, runs=5):
         times = []
         for _ in range(runs):
             stages = make_stages()
+            is_fp = isinstance(stages[0], iir1fp)
+
             t0 = time.perf_counter()
-            for x in samples:
+            if is_fp:
+                run_samples = [int(round(x * (1 << self.Q))) for x in samples]
+            else:
+                run_samples = samples
+
+            for x in run_samples:
                 val = x
                 for f in stages:
                     val = f.filter(val)
@@ -58,8 +64,8 @@ class SpeedTest:
 
         self.benchmark_chain(
             f"IIR Direct Form 1 (Q{self.Q})",
-            lambda: [iir1Fixedpoint(row[0], row[1], row[2], row[4], row[5]) for row in self.sos],
-            self.sig_fixed,
+            lambda: [iir1fp(row[0], row[1], row[2], row[4], row[5]) for row in self.sos],
+            self.sig,
         )
 
         # SciPy C-implemented reference

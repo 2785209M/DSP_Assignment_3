@@ -1,9 +1,9 @@
-PWD /mnt/c/Users/james/Documents/DSP/Assignment_3/Report
+PWD /home/james/DSP/dsp_assignment_3/Report
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /mnt/c/Users/james/Documents/DSP/Assignment_3/Report/report.tex
+INPUT /home/james/DSP/dsp_assignment_3/Report/report.tex
 OUTPUT report.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
@@ -149,6 +149,8 @@ INPUT /usr/share/texlive/texmf-dist/tex/latex/eso-pic/eso-pic.sty
 INPUT /usr/share/texlive/texmf-dist/tex/latex/pdfpages/pppdftex.def
 INPUT /usr/share/texlive/texmf-dist/tex/latex/pdfpages/pppdftex.def
 INPUT /usr/share/texlive/texmf-dist/tex/latex/pdfpages/pppdftex.def
+INPUT /usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty
+INPUT /usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty
 INPUT ./report.aex
 INPUT ./report.aex
 INPUT /usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
@@ -182,6 +184,8 @@ INPUT ./PPG_circuit.drawio.svg
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
+INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
+INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
@@ -217,6 +221,8 @@ INPUT ./filtered_ppg_annotated.svg
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
+INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
+INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
@@ -264,6 +270,8 @@ INPUT ./UML.drawio.svg
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
+INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
+INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
@@ -384,7 +392,8 @@ INPUT ./svg-inkscape/IIR_form2_dataflow.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/IIR_form2_dataflow.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/IIR_form2_dataflow.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/IIR_form2_dataflow.drawio_svg-tex.pdf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/tcrm0800.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmbx8.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 OUTPUT report.pyg
 INPUT ./_minted-report/default.pygstyle
 INPUT ./_minted-report/default.pygstyle
@@ -393,7 +402,6 @@ INPUT ./report.pyg
 INPUT ./_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex
 INPUT ./_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex
 INPUT _minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmtt8.tfm
 OUTPUT report.pyg
 INPUT ./report.pyg
 INPUT ./_minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B40198477396.pygtex
@@ -402,13 +410,15 @@ INPUT _minted-report/68B329DA9893E34099C7D8AD5CB9C940F73D778D6577DD371281B401984
 INPUT report.aux
 INPUT ./report.pyg
 INPUT ./report.pyg
-INPUT /home/james/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm0800.600pk
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb
+INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt8.pfb

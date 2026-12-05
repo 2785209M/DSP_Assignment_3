@@ -6,6 +6,7 @@
 \usepackage{minted2}
 \usepackage{pdfpages}
 \usepackage{float}
+\usepackage{booktabs}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em} % optional, keeps paragraphs visually separated
@@ -119,13 +120,28 @@ This makes it the go-to general choice for floating point filtering, which is wh
 
 \subsection{Benchmarking the approaches}
 
-In order to benchmark the approaches, we generate a random signal with N samples using np.random, and use this to test how quickly each method processes the signal.
-We run each method 5 times a and take the best time of the 5 repetitions for each approach. The time measurement is as accurate as the clock in your PC, typically 10 - 20 milliseconds.
+In order to benchmark the approaches, we generate a random signal with N samples using np.random, and measure how quickly each method is able to process it.
+Each method is executed 5 times and the minimum execution time is recorded, in order to minimize the impact of OS scheduling and background processes.
+The timings are measured using Python's time.perf\_counter(), which provides high resolution monotomic timing on the host machine (typically sub\-microsecond).
+For the fixed-point filter, the input signal is converted to integer-Q format inside the timing loop to accurately reflect the real-world impact of doing fixed-point arithmetic on floating point input values. 
 
-IIR Direct Form 1 (float)  |   81.37 ms total |  0.814 µs/sample
-IIR Direct Form 2 (float)  |   70.47 ms total |  0.705 µs/sample
-IIR Direct Form 1 (Q29)    |   55.13 ms total |  0.551 µs/sample
-SciPy sosfilt (C array)    |    1.87 ms total |  0.019 µs/sample
+
+\begin{table}[h]
+    \centering
+    \caption{IIR Filter Execution Speed Comparison ($N = 100{,}000$ samples)}
+    \label{tab:iir_speed_benchmark}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Filter Implementation} & \textbf{Total Time (ms)} & \textbf{Time per Sample ($\mu$s)} \\
+        \midrule
+        IIR Direct Form 1 (float)        & 47.74 & 0.477 \\
+        IIR Direct Form 2 (float)        & 43.51 & 0.435 \\
+        IIR Direct Form 1 (Q29)          & 41.08 & 0.411 \\
+        SciPy \texttt{sosfilt} (C array) &  0.52 & 0.005 \\
+        \bottomrule
+    \end{tabular}
+    \small{Hardware: AMD Ryzen 5 3600X 6-Core Processor (up to 4.41 GHz boost clock) running Linux}
+\end{table}
 
 \subsection{checking that callback is faster than sampling interval}
 
