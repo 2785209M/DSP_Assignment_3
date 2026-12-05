@@ -53,8 +53,8 @@ It is well documented that the frequency spectrum of a PPG signal is roughly 0.5
 Looking at the frequency spectrum of the input signal, we can see a large spike at 0Hz which corresponds to the DC offset in our signal. It can be seen that
 it is bigger than our PPG signal by an order of magnitude of about 100. This is as expected from our 5V supply compared to the variable signal of about 40mv
 that we read from the realtime scope. As well as the DC, there is a spike at 50Hz which is the UK mains noise, another spike at 100Hz which could be an 
-artifact from the power supply, and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the signal but this is not
-shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We will therefore use a bandpass filter with a range of 0.5 to 7Hz 
+artifact from the power supply, and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the 0 to 1Hz range of the signal 
+but this is not shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We will therefore use a bandpass filter with a range of 0.5 to 7Hz 
 to remove all of the unwanted frequencies in a single filter.
 
 
@@ -165,19 +165,17 @@ For the fixed-point filter, the input signal is converted to integer-Q format in
     \small{Hardware: AMD Ryzen 5 3600X 6-Core Processor (up to 4.41 GHz boost clock) running Linux}
 \end{table}
 
-\subsection{Checking callback time is less then sampling interval}
+\subsection{Checking callback routine against sampling period}
+In order to check that the callback is faster than the sampling interval, we use time.perf\_counter() to start a timer at the beginning of the callback and stop the timer aftera
+the callback has finished processing the sample. The elapsed time is compared against the sampling interval $T_s = 1/f_s$, printing a warning whilst the program is running if execution exceeds $T_s$.
 
-To measure the time it takes to iterate over the callback function, we again use time.perf\_counter().
-We then compare this time to our sampling interval ($1/fs$).
-If the callback time is greater than the sampling interval, a warning will be printed into the terminal whilst the program is running.
+In realtime digital signal processing, it is crucial that the callback routine runs faster than the sampling period. This is because the digital filter
+maths assumes that it is receiving samples at a known rate. If a callback overruns $1/f_s$, samples can be missed, queued late, or, if callbacks nest
+without bounds, push context repeatedly onto the call stack until a stack overflow crashes the program.
+Knowing the sampling rate is also crucial to avoid aliasing in the signal, it is needed to convert between real time and digital time, and it is used to normalize our cutoff frequencies ($fpython = fc / (fs/2)$).
 
-There are several reasons why it is important to check the sampling rate in DSP:
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Aliasing} To accurately capture a signal, the sampling frequency must be at least double the maximum frequency present in the signal. If fs is too low, it will miss oscillations in higher frequencies causing them to be detected as lower frequencies (a phenomenon known as aliasing).
-    \item \textbf{Determining cutoff frequencies} The sampling rate is essential to normalize the cutoff frequencies in the nyquist range ($fpython = fc / (fs/2)$). This converts frequencies from Hz to cycles per sample, where 1 is the nyquist limit.
-    \item \textbf{Converting between real time and digital time} Knowing the sampling rate allows you to convert digital samples into real-life time steps and vice versa. It also allows you to map bins to frequencies in a Fourier transform.
-    \item \textbf{Real-time processing budget} If the per-sample computation (callback) is greater than the sampling interval, the system will fall behind and start dropping incoming samples.
-\end{itemize}
+To keep execution below $1/f_s$, we also optimised the processing pipeline by
+
 \section{Heartrate Monitoring}
 
 The heartrate\_monitor class stores 3 distinct samples at any given time: p0, p1, and p2.

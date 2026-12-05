@@ -127,6 +127,7 @@ def update_all(frame):
 fig.tight_layout()
 ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
 
+#Disclaimer: AI was used to generate the code for saving the realtime data for further analysis
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
