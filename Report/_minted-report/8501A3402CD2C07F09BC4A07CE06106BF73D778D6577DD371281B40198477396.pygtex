@@ -65,6 +65,33 @@
         \PYG{c+c1}{\PYGZsh{} set the new 500 points of channel 9}
         \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{line}\PYG{o}{.}\PYG{n}{set\PYGZus{}ydata}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{)}
 
+        \PYG{c+c1}{\PYGZsh{} Disclaimer: AI was used to generate the code for Displaying the Heartrate and Heartbeat waveform on the LCD Screen}
+        \PYG{c+c1}{\PYGZsh{} Start of AI Generated code =====================}
+        \PYG{k}{if}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{hasBPM}\PYG{p}{):}
+            \PYG{n}{bpm\PYGZus{}text} \PYG{o}{=} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{current\PYGZus{}bpm}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ BPM\PYGZdq{}} \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{current\PYGZus{}bpm} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{0} \PYG{k}{else} \PYG{l+s+s2}{\PYGZdq{}\PYGZhy{}\PYGZhy{} BPM\PYGZdq{}}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}title}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{base\PYGZus{}title}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{ | }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{bpm\PYGZus{}text}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{lcd\PYGZus{}counter} \PYG{o}{+=} \PYG{l+m+mi}{1}
+            \PYG{k}{if} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{lcd\PYGZus{}counter} \PYG{o}{==} \PYG{l+m+mi}{5}\PYG{p}{:}
+                \PYG{k}{try}\PYG{p}{:}
+                    \PYG{n}{row0} \PYG{o}{=} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}0HR: }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{bpm\PYGZus{}text}\PYG{l+s+si}{:}\PYG{l+s+s2}{\PYGZlt{}12}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{[:}\PYG{l+m+mi}{17}\PYG{p}{]}
+                    \PYG{n}{board}\PYG{o}{.}\PYG{n}{send\PYGZus{}sysex}\PYG{p}{(}\PYG{n}{STRING\PYGZus{}DATA}\PYG{p}{,} \PYG{n}{util}\PYG{o}{.}\PYG{n}{str\PYGZus{}to\PYGZus{}two\PYGZus{}byte\PYGZus{}iter}\PYG{p}{(}\PYG{n}{row0}\PYG{p}{))}
+                \PYG{k}{except} \PYG{n+ne}{Exception} \PYG{k}{as} \PYG{n}{e}\PYG{p}{:}
+                    \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}LCD row0 error:\PYGZdq{}}\PYG{p}{,} \PYG{n}{e}\PYG{p}{)}
+            \PYG{k}{elif} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{lcd\PYGZus{}counter} \PYG{o}{\PYGZgt{}=} \PYG{l+m+mi}{10}\PYG{p}{:}
+                \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{lcd\PYGZus{}counter} \PYG{o}{=} \PYG{l+m+mi}{0}
+                \PYG{k}{try}\PYG{p}{:}
+                    \PYG{n}{step} \PYG{o}{=} \PYG{n+nb}{max}\PYG{p}{(}\PYG{l+m+mi}{1}\PYG{p}{,} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size} \PYG{o}{//} \PYG{l+m+mi}{16}\PYG{p}{)}
+                    \PYG{n}{recent} \PYG{o}{=} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{plotbuffer}\PYG{p}{[}\PYG{o}{\PYGZhy{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{buffer\PYGZus{}size}\PYG{p}{::}\PYG{n}{step}\PYG{p}{][:}\PYG{l+m+mi}{16}\PYG{p}{]}
+                    \PYG{n}{levels} \PYG{o}{=} \PYG{n}{np}\PYG{o}{.}\PYG{n}{clip}\PYG{p}{((}\PYG{n}{recent} \PYG{o}{*} \PYG{l+m+mi}{100}\PYG{p}{)} \PYG{o}{*} \PYG{l+m+mi}{7}\PYG{p}{,} \PYG{l+m+mi}{0}\PYG{p}{,} \PYG{l+m+mi}{7}\PYG{p}{)}\PYG{o}{.}\PYG{n}{astype}\PYG{p}{(}\PYG{n+nb}{int}\PYG{p}{)}
+                    \PYG{n}{row1} \PYG{o}{=} \PYG{l+s+s2}{\PYGZdq{}1\PYGZdq{}} \PYG{o}{+} \PYG{l+s+s2}{\PYGZdq{}\PYGZdq{}}\PYG{o}{.}\PYG{n}{join}\PYG{p}{(}\PYG{n+nb}{str}\PYG{p}{(}\PYG{n}{l}\PYG{p}{)} \PYG{k}{for} \PYG{n}{l} \PYG{o+ow}{in} \PYG{n}{levels}\PYG{p}{)}
+                    \PYG{n}{board}\PYG{o}{.}\PYG{n}{send\PYGZus{}sysex}\PYG{p}{(}\PYG{n}{STRING\PYGZus{}DATA}\PYG{p}{,} \PYG{n}{util}\PYG{o}{.}\PYG{n}{str\PYGZus{}to\PYGZus{}two\PYGZus{}byte\PYGZus{}iter}\PYG{p}{(}\PYG{n}{row1}\PYG{p}{))}
+                \PYG{k}{except} \PYG{n+ne}{Exception} \PYG{k}{as} \PYG{n}{e}\PYG{p}{:}
+                    \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}LCD row1 error:\PYGZdq{}}\PYG{p}{,} \PYG{n}{e}\PYG{p}{)}
+        \PYG{k}{else}\PYG{p}{:}
+            \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{ax}\PYG{o}{.}\PYG{n}{set\PYGZus{}title}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{base\PYGZus{}title}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+        \PYG{k}{return} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{line}
+        \PYG{c+c1}{\PYGZsh{} End of AI Generated Code ========================}
 
     \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{setBpm}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,} \PYG{n}{bpm}\PYG{p}{):}
         \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{current\PYGZus{}bpm} \PYG{o}{=} \PYG{n}{bpm}
@@ -103,6 +130,20 @@
 \PYG{n}{fig}\PYG{o}{.}\PYG{n}{tight\PYGZus{}layout}\PYG{p}{()}
 \PYG{n}{ani} \PYG{o}{=} \PYG{n}{animation}\PYG{o}{.}\PYG{n}{FuncAnimation}\PYG{p}{(}\PYG{n}{fig}\PYG{p}{,} \PYG{n}{update\PYGZus{}all}\PYG{p}{,} \PYG{n}{interval}\PYG{o}{=}\PYG{l+m+mi}{100}\PYG{p}{,} \PYG{n}{cache\PYGZus{}frame\PYGZus{}data}\PYG{o}{=}\PYG{k+kc}{False}\PYG{p}{)}
 
+\PYG{c+c1}{\PYGZsh{} Disclaimer: AI was used to generate the code for saving the realtime data for further analysis}
+\PYG{c+c1}{\PYGZsh{} Start of AI Generated Code ==============================}
+\PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{onKeyPress}\PYG{p}{(}\PYG{n}{event}\PYG{p}{):}
+    \PYG{k}{if} \PYG{n}{event}\PYG{o}{.}\PYG{n}{key} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}r\PYGZdq{}}\PYG{p}{:}
+        \PYG{c+c1}{\PYGZsh{} Save raw PPG samples}
+        \PYG{n}{realtimePlotWindow}\PYG{o}{.}\PYG{n}{saveSegment}\PYG{p}{(}\PYG{n}{n\PYGZus{}samples}\PYG{o}{=}\PYG{l+m+mi}{1000}\PYG{p}{,} \PYG{n}{filename}\PYG{o}{=}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}raw\PYGZus{}ppg\PYGZus{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{samplingRate}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.npy\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{event}\PYG{o}{.}\PYG{n}{key} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}p\PYGZdq{}}\PYG{p}{:}
+        \PYG{n}{filename} \PYG{o}{=} \PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}ppg\PYGZus{}snapshot\PYGZus{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n}{time}\PYG{o}{.}\PYG{n}{time}\PYG{p}{())}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.svg\PYGZdq{}}
+        \PYG{n}{fig}\PYG{o}{.}\PYG{n}{savefig}\PYG{p}{(}\PYG{n}{filename}\PYG{p}{,} \PYG{n}{dpi}\PYG{o}{=}\PYG{l+m+mi}{300}\PYG{p}{,} \PYG{n}{bbox\PYGZus{}inches}\PYG{o}{=}\PYG{l+s+s2}{\PYGZdq{}tight\PYGZdq{}}\PYG{p}{)}
+        \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}Saved plot snapshot to }\PYG{l+s+si}{\PYGZob{}}\PYG{n}{filename}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}
+    \PYG{k}{if} \PYG{n}{event}\PYG{o}{.}\PYG{n}{key} \PYG{o}{==} \PYG{l+s+s2}{\PYGZdq{}s\PYGZdq{}}\PYG{p}{:}
+        \PYG{c+c1}{\PYGZsh{} Save last 160 samples (\PYGZti{}0.8s at 200Hz) of filtered data}
+        \PYG{n}{realtimePlotWindowFiltered}\PYG{o}{.}\PYG{n}{saveSegment}\PYG{p}{(}\PYG{n}{n\PYGZus{}samples}\PYG{o}{=}\PYG{l+m+mi}{2000}\PYG{p}{,} \PYG{n}{filename}\PYG{o}{=}\PYG{l+s+sa}{f}\PYG{l+s+s2}{\PYGZdq{}ppg\PYGZus{}template\PYGZus{}}\PYG{l+s+si}{\PYGZob{}}\PYG{n}{samplingRate}\PYG{l+s+si}{\PYGZcb{}}\PYG{l+s+s2}{.npy\PYGZdq{}}\PYG{p}{)}
+\PYG{c+c1}{\PYGZsh{} End of AI Generated Code ==============================}
 
 \PYG{n}{fig}\PYG{o}{.}\PYG{n}{canvas}\PYG{o}{.}\PYG{n}{mpl\PYGZus{}connect}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}key\PYGZus{}press\PYGZus{}event\PYGZdq{}}\PYG{p}{,} \PYG{n}{onKeyPress}\PYG{p}{)}
 
@@ -142,24 +183,33 @@
 \PYG{n}{monitor} \PYG{o}{=} \PYG{n}{Heartrate\PYGZus{}Monitor}\PYG{p}{(}\PYG{n}{fs}\PYG{p}{)}
 
 \PYG{c+c1}{\PYGZsh{} called for every new sample which has arrived from the Arduino}
+\PYG{n}{Q} \PYG{o}{=} \PYG{l+m+mi}{29}  \PYG{c+c1}{\PYGZsh{} match whatever Q your fixed\PYGZhy{}point filters use}
+\PYG{n}{SCALE} \PYG{o}{=} \PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n}{Q}
+
 \PYG{k}{def}\PYG{+w}{ }\PYG{n+nf}{callBack}\PYG{p}{(}\PYG{n}{data}\PYG{p}{):}
     \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
 
-    \PYG{c+c1}{\PYGZsh{} send the sample to the plotwindow}
+    \PYG{c+c1}{\PYGZsh{} Raw float sample to plot window}
     \PYG{n}{realtimePlotWindow}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
-    \PYG{c+c1}{\PYGZsh{} add any filtering here:}
-    \PYG{n}{data} \PYG{o}{=} \PYG{n}{BandPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
-    \PYG{n}{realtimePlotWindowFiltered}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
 
-    \PYG{n}{data} \PYG{o}{=} \PYG{n}{LowPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
-    \PYG{n}{realtimePlotWindowheartrate}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} Convert single float sample to fixed\PYGZhy{}point integer}
+    \PYG{n}{run\PYGZus{}data} \PYG{o}{=} \PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{data} \PYG{o}{*} \PYG{n}{SCALE}\PYG{p}{))}
 
-    \PYG{n}{heartrate} \PYG{o}{=} \PYG{n}{monitor}\PYG{o}{.}\PYG{n}{getHeartrate}\PYG{p}{(}\PYG{n}{data}\PYG{p}{)}
+    \PYG{c+c1}{\PYGZsh{} Bandpass filter (stays fixed\PYGZhy{}point)}
+    \PYG{n}{run\PYGZus{}data} \PYG{o}{=} \PYG{n}{BandPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{run\PYGZus{}data}\PYG{p}{)}
+    \PYG{n}{realtimePlotWindowFiltered}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{run\PYGZus{}data} \PYG{o}{/} \PYG{n}{SCALE}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Lowpass filter (stays fixed\PYGZhy{}point)}
+    \PYG{n}{run\PYGZus{}data} \PYG{o}{=} \PYG{n}{LowPassFilter}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{run\PYGZus{}data}\PYG{p}{)}
+    \PYG{n}{hr\PYGZus{}float} \PYG{o}{=} \PYG{n}{run\PYGZus{}data} \PYG{o}{/} \PYG{n}{SCALE}
+    \PYG{n}{realtimePlotWindowheartrate}\PYG{o}{.}\PYG{n}{addData}\PYG{p}{(}\PYG{n}{hr\PYGZus{}float}\PYG{p}{)}
+
+    \PYG{c+c1}{\PYGZsh{} Heartrate detection}
+    \PYG{n}{heartrate} \PYG{o}{=} \PYG{n}{monitor}\PYG{o}{.}\PYG{n}{getHeartrate}\PYG{p}{(}\PYG{n}{hr\PYGZus{}float}\PYG{p}{)}
     \PYG{n}{realtimePlotWindowheartrate}\PYG{o}{.}\PYG{n}{setBpm}\PYG{p}{(}\PYG{n}{heartrate}\PYG{p}{)}
 
-    \PYG{n}{t1} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
-    \PYG{n}{t} \PYG{o}{=} \PYG{p}{(}\PYG{n}{t1} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}\PYG{p}{)}
-    \PYG{k}{if} \PYG{n}{t} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{1}\PYG{o}{/}\PYG{n}{fs}\PYG{p}{:}
+    \PYG{n}{t} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}
+    \PYG{k}{if} \PYG{n}{t} \PYG{o}{\PYGZgt{}} \PYG{l+m+mi}{1} \PYG{o}{/} \PYG{n}{fs}\PYG{p}{:}
         \PYG{n+nb}{print}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}Callback routine is running slower than sampling interval\PYGZdq{}}\PYG{p}{)}
 
 \PYG{c+c1}{\PYGZsh{} Get the Ardunio board.}

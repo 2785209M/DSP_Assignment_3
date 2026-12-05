@@ -692,6 +692,33 @@ class RealtimePlotWindow:
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
 
+        # Disclaimer: AI was used to generate the code for Displaying the Heartrate and Heartbeat waveform on the LCD Screen
+        # Start of AI Generated code =====================
+        if(self.hasBPM):
+            bpm_text = f"{self.current_bpm} BPM" if self.current_bpm > 0 else "-- BPM"
+            self.ax.set_title(f"{self.base_title} | {bpm_text}")
+
+            self.lcd_counter += 1
+            if self.lcd_counter == 5:
+                try:
+                    row0 = f"0HR: {bpm_text:<12}"[:17]
+                    board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row0))
+                except Exception as e:
+                    print("LCD row0 error:", e)
+            elif self.lcd_counter >= 10:
+                self.lcd_counter = 0
+                try:
+                    step = max(1, self.buffer_size // 16)
+                    recent = self.plotbuffer[-self.buffer_size::step][:16]
+                    levels = np.clip((recent * 100) * 7, 0, 7).astype(int)
+                    row1 = "1" + "".join(str(l) for l in levels)
+                    board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row1))
+                except Exception as e:
+                    print("LCD row1 error:", e)
+        else:
+            self.ax.set_title(f"{self.base_title}")
+        return self.line
+        # End of AI Generated Code ========================
 
     def setBpm(self, bpm):
         self.current_bpm = bpm
@@ -730,6 +757,20 @@ def update_all(frame):
 fig.tight_layout()
 ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
 
+# Disclaimer: AI was used to generate the code for saving the realtime data for further analysis
+# Start of AI Generated Code ==============================
+def onKeyPress(event):
+    if event.key == "r":
+        # Save raw PPG samples
+        realtimePlotWindow.saveSegment(n_samples=1000, filename=f"raw_ppg_{samplingRate}.npy")
+    if event.key == "p":
+        filename = f"ppg_snapshot_{int(time.time())}.svg"
+        fig.savefig(filename, dpi=300, bbox_inches="tight")
+        print(f"Saved plot snapshot to {filename}")
+    if event.key == "s":
+        # Save last 160 samples (~0.8s at 200Hz) of filtered data
+        realtimePlotWindowFiltered.saveSegment(n_samples=2000, filename=f"ppg_template_{samplingRate}.npy")
+# End of AI Generated Code ==============================
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
@@ -769,24 +810,33 @@ LowPassFilter = iir_chain(lowpassFilterStructures)
 monitor = Heartrate_Monitor(fs)
 
 # called for every new sample which has arrived from the Arduino
+Q = 29  # match whatever Q your fixed-point filters use
+SCALE = 1 << Q
+
 def callBack(data):
     t0 = time.perf_counter()
 
-    # send the sample to the plotwindow
+    # Raw float sample to plot window
     realtimePlotWindow.addData(data)
-    # add any filtering here:
-    data = BandPassFilter.filter(data)
-    realtimePlotWindowFiltered.addData(data)
 
-    data = LowPassFilter.filter(data)
-    realtimePlotWindowheartrate.addData(data)
+    # Convert single float sample to fixed-point integer
+    run_data = int(round(data * SCALE))
 
-    heartrate = monitor.getHeartrate(data)
+    # Bandpass filter (stays fixed-point)
+    run_data = BandPassFilter.filter(run_data)
+    realtimePlotWindowFiltered.addData(run_data / SCALE)
+
+    # Lowpass filter (stays fixed-point)
+    run_data = LowPassFilter.filter(run_data)
+    hr_float = run_data / SCALE
+    realtimePlotWindowheartrate.addData(hr_float)
+
+    # Heartrate detection
+    heartrate = monitor.getHeartrate(hr_float)
     realtimePlotWindowheartrate.setBpm(heartrate)
 
-    t1 = time.perf_counter()
-    t = (t1 - t0)
-    if t > 1/fs:
+    t = time.perf_counter() - t0
+    if t > 1 / fs:
         print("Callback routine is running slower than sampling interval")
 
 # Get the Ardunio board.
