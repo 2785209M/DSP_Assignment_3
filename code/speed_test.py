@@ -13,12 +13,13 @@ class SpeedTest:
         fpython = fc / (fs / 2)
         self.sos = signal.butter(order, fpython, btype=bandtype, output="sos")
 
-        # 2. Pre-generate a large test sig (100,000 samples = 500s of 200 Hz PPG data)
-        # Convert to Python lists so NumPy indexing overhead doesn't skew per-sample timing
+        # 2. Pre-generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)
         self.N = N
         self.Q = Q
         rng = np.random.default_rng(0)
+        # Create a numpy array of random floats between 0.0 and 1.0
         self.signal_np = rng.random(N)
+        # Convert the numpy array to a python list
         self.sig = self.signal_np.tolist()
         self.sig_fixed = [int(round(x * (1 << self.Q))) for x in self.sig]
 

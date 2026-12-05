@@ -119,6 +119,14 @@ This makes it the go-to general choice for floating point filtering, which is wh
 
 \subsection{Benchmarking the approaches}
 
+In order to benchmark the approaches, we generate a random signal with N samples using np.random, and use this to test how quickly each method processes the signal.
+We run each method 5 times a and take the best time of the 5 repetitions for each approach. The time measurement is as accurate as the clock in your PC, typically 10 - 20 milliseconds.
+
+IIR Direct Form 1 (float)  |   81.37 ms total |  0.814 µs/sample
+IIR Direct Form 2 (float)  |   70.47 ms total |  0.705 µs/sample
+IIR Direct Form 1 (Q29)    |   55.13 ms total |  0.551 µs/sample
+SciPy sosfilt (C array)    |    1.87 ms total |  0.019 µs/sample
+
 \subsection{checking that callback is faster than sampling interval}
 
 
