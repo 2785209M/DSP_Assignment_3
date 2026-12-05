@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from scipy import signal
 from IIR_form2 import IIR_form2 as iir2
+from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iirfp
 from IIR_chain import IIR_chain as iir_chain
 from heartrate_monitor import Heartrate_Monitor
 import time
@@ -63,8 +64,8 @@ class RealtimePlotWindow:
         # set the new 500 points of channel 9
         self.line.set_ydata(self.plotbuffer)
 
-        # If this plot has BPM, set the BPM and send data to the LCD Screen
-        # Otherwise, just set the title
+        # Disclaimer: AI was used to generate the code for Displaying the Heartrate and Heartbeat waveform on the LCD Screen
+        # Start of AI Generated code =====================
         if(self.hasBPM):
             bpm_text = f"{self.current_bpm} BPM" if self.current_bpm > 0 else "-- BPM"
             self.ax.set_title(f"{self.base_title} | {bpm_text}")
@@ -89,6 +90,7 @@ class RealtimePlotWindow:
         else:
             self.ax.set_title(f"{self.base_title}")
         return self.line
+        # End of AI Generated Code ========================
 
     def setBpm(self, bpm):
         self.current_bpm = bpm
@@ -127,7 +129,8 @@ def update_all(frame):
 fig.tight_layout()
 ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=False)
 
-#Disclaimer: AI was used to generate the code for saving the realtime data for further analysis
+# Disclaimer: AI was used to generate the code for saving the realtime data for further analysis
+# Start of AI Generated Code ==============================
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
@@ -139,14 +142,15 @@ def onKeyPress(event):
     if event.key == "s":
         # Save last 160 samples (~0.8s at 200Hz) of filtered data
         realtimePlotWindowFiltered.saveSegment(n_samples=2000, filename=f"ppg_template_{samplingRate}.npy")
+# End of AI Generated Code ==============================
 
 fig.canvas.mpl_connect("key_press_event", onKeyPress)
 
 # Define Filters
 fs = samplingRate
-filter = iir2
+filter = iirfp
 
-#Bandpass Filter for PPG
+# Bandpass Filter for PPG
 fc = [0.5, 7] 
 fpython = [fc[0] / fs * 2, fc[1] / fs * 2] #Normalised to Nyquist
 
@@ -160,7 +164,7 @@ bandpassFilterStructures = [
 
 BandPassFilter = iir_chain(bandpassFilterStructures)
 
-#Lowpass Filter to make heartbeat detection easier
+# Lowpass Filter to make heartbeat detection easier
 fc = 2
 fpython = fc / fs * 2 #Normalised to Nyquist
 
@@ -174,7 +178,7 @@ lowpassFilterStructures = [
 
 LowPassFilter = iir_chain(lowpassFilterStructures)
 
-#Instantiate heartrate monitor
+# Instantiate heartrate monitor
 monitor = Heartrate_Monitor(fs)
 
 # called for every new sample which has arrived from the Arduino

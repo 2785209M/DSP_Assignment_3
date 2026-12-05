@@ -7,14 +7,14 @@ from IIR_form1_fixedpoint import IIR_form1_fixedpoint as iir1fp
 
 class SpeedTest:
     def __init__(self, fs=1000, fc=100, Q=29, order=2, bandtype="lowpass", N=100_000):
-        # 1. Design the filter
+        # Design the filter
         self.fs = fs
         self.fc = fc
         # Convert fc to array in case using pass/stop bands with several cutoffs
         fpython = np.asarray(fc) / (fs / 2)
         self.sos = signal.butter(order, fpython, btype=bandtype, output="sos")
 
-        # 2. Pre-generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)
+        # Pre-generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)
         self.N = N
         self.Q = Q
         rng = np.random.default_rng(0)
@@ -23,7 +23,7 @@ class SpeedTest:
         # Convert the numpy array to a python list
         self.sig = self.signal_np.tolist()
 
-    # 3. Helper to time any single-sample filter chain
+    # Helper to time any single-sample filter chain
     def benchmark_chain(self, name, make_stages, samples, runs=5):
         times = []
         for _ in range(runs):
@@ -48,7 +48,7 @@ class SpeedTest:
         print(f"{name:<26} | {best*1000:7.2f} ms total | {us_per_sample:6.3f} µs/sample")
 
     def testSpeed(self):
-        # 4. Run benchmarks
+        # Run benchmarks
         print(f"Benchmarking {self.N:,} samples (real-time budget at 200 Hz = {1e6/self.fs:.0f} µs/sample)\n")
 
         self.benchmark_chain(

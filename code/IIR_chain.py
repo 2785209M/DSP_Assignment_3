@@ -115,6 +115,7 @@ if __name__ == "__main__":
     df1_fp_frequency_db = 20 * np.log10(df1_fp_frequency_data[:half] + floor)
     scipy_frequency_db = 20 * np.log10(scipy_frequency + floor)
 
+    # DISCLAIMER: AI was used to generate the Code to check the error between the custom methods and ScipPy and to plot the data from the unit tests ===========
     # Error Checking vs. SciPy Reference
     methods = {
         "DF1":            (df1_impulse_data,    df1_frequency_data[:half],    df1_frequency_db),
@@ -129,7 +130,8 @@ if __name__ == "__main__":
         max_freq_db_err = np.max(np.abs(freq_db - scipy_frequency_db))
         print(f"{name:<16} | {max_imp_err:<16.3e} | {max_freq_lin_err:<18.3e} | {max_freq_db_err:<17.3e}")
     
-    # 1. Impulse Response Comparison (zoomed into first 100 samples) (Magnitude in dB)
+    
+    # 1. Impulse Response Comparison (zoomed into first 100 samples)
     zoom = 100
     plt.figure(figsize=(10, 4))
     plt.plot(time_axis[:zoom], scipy_impulse_data[:zoom], label="SciPy", linewidth=3, alpha=0.5)
@@ -158,3 +160,4 @@ if __name__ == "__main__":
     plt.savefig("Frequency_Response.svg", bbox_inches="tight") 
 
     plt.show()
+    # End of AI generated Code ============================
