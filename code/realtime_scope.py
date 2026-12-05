@@ -184,17 +184,18 @@ monitor = Heartrate_Monitor(fs)
 # called for every new sample which has arrived from the Arduino
 def callBack(data):
     t0 = time.perf_counter()
+    run_data = [int(round(x * (1 << filter.Q))) for x in data]
 
     # send the sample to the plotwindow
     realtimePlotWindow.addData(data)
     # add any filtering here:
-    data = BandPassFilter.filter(data)
-    realtimePlotWindowFiltered.addData(data)
+    run_data = BandPassFilter.filter(run_data)
+    realtimePlotWindowFiltered.addData(run_data >> filter.Q)
 
-    data = LowPassFilter.filter(data)
-    realtimePlotWindowheartrate.addData(data)
+    run_data = LowPassFilter.filter(run_data)
+    realtimePlotWindowheartrate.addData(run_data >> filter.Q)
 
-    heartrate = monitor.getHeartrate(data)
+    heartrate = monitor.getHeartrate(run_data >> filter.Q)
     realtimePlotWindowheartrate.setBpm(heartrate)
 
     t = (time.perf_counter() - t0)
