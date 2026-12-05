@@ -7,6 +7,8 @@
 \usepackage{pdfpages}
 \usepackage{float}
 \usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[justification=centering]{caption}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em} % optional, keeps paragraphs visually separated
@@ -96,8 +98,28 @@ well established library for signal processing, so we know that our filter works
 To perform the tests, we generate IIR coefficients using the np.butter function, and instantiate 4 individual IIR filters: Direct Form 1, Direct Form 2, Direct form 1 (Fixed-point), and scipy.signal.
 To get the impulse and frequency responses, we call getImpulseResponse and getFrequencyResponse from the previous section on each filter and plot this data separately in impulse and frequency graphs.
 
+The data from Figure 1 shows that the methods implemented in this exercise are accurate to SciPy.signal within the limits of Python's mathematical capacilities.
+DF1 is able to match Scipy perfectly whilst DF2 is minisculely off, most likely due to intermediate rounding within its internal state variable.
+The Fixed-point method has slightly greater error, most likely due to intermediate rounding when converting float-integer, but still achieves roughly 7-8 decimal digits of accuracy at worst.
+
+This shows that the IIR filtering methods implemented in this assignment have been successful.
+
+\begin{figure}[htbp!]
+    \centering
+    \caption{Maximum absolute error vs SciPy \texttt{sosfilt}/\texttt{sosfreqz} \\ (2nd-order Butterworth lowpass, $f_c = 100\text{ Hz}$, $f_s = 1000\text{ Hz}$, $Q = 29$)}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Method} & \textbf{Impulse} & \textbf{Freq. (Linear)} \\
+        \midrule
+        DF1               & $0.000$                  & $7.772 \times 10^{-16}$\\
+        DF2               & $5.551 \times 10^{-17}$  & $8.882 \times 10^{-16}$\\
+        DF1\_fixedpoint   & $2.082 \times 10^{-9}$   & $2.044 \times 10^{-8}$ \\
+        \bottomrule
+    \end{tabular}
+
 \includesvg[width = \columnwidth]{Frequency_Response.svg}
-\includesvg[width = \columnwidth]{Impulse_Response.svg}
+\includesvg[width = \columnwidth]{impulse_response_zoomed.svg}
+\end{figure}
 
 \section{IIR Filtering Methods}
 
@@ -143,9 +165,19 @@ For the fixed-point filter, the input signal is converted to integer-Q format in
     \small{Hardware: AMD Ryzen 5 3600X 6-Core Processor (up to 4.41 GHz boost clock) running Linux}
 \end{table}
 
-\subsection{checking that callback is faster than sampling interval}
+\subsection{Checking callback time is less then sampling interval}
 
+To measure the time it takes to iterate over the callback function, we again use time.perf\_counter().
+We then compare this time to our sampling interval ($1/fs$).
+If the callback time is greater than the sampling interval, a warning will be printed into the terminal whilst the program is running.
 
+There are several reasons why it is important to check the sampling rate in DSP:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Aliasing} To accurately capture a signal, the sampling frequency must be at least double the maximum frequency present in the signal. If fs is too low, it will miss oscillations in higher frequencies causing them to be detected as lower frequencies (a phenomenon known as aliasing).
+    \item \textbf{Determining cutoff frequencies} The sampling rate is essential to normalize the cutoff frequencies in the nyquist range ($fpython = fc / (fs/2)$). This converts frequencies from Hz to cycles per sample, where 1 is the nyquist limit.
+    \item \textbf{Converting between real time and digital time} Knowing the sampling rate allows you to convert digital samples into real-life time steps and vice versa. It also allows you to map bins to frequencies in a Fourier transform.
+    \item \textbf{Real-time processing budget} If the per-sample computation (callback) is greater than the sampling interval, the system will fall behind and start dropping incoming samples.
+\end{itemize}
 \section{Heartrate Monitoring}
 
 The heartrate\_monitor class stores 3 distinct samples at any given time: p0, p1, and p2.
@@ -166,7 +198,19 @@ Finally, the average interval of all the samples in the buffer will be calculate
     \bar{n} = \frac{1}{N} \sum_{i=1}^{N} n_i, \quad \text{BPM} = \frac{60 f_s}{\bar{n}}
 \end{equation}
 
-\section{Critical analysis, were we successful}
+\section{Critical analysis}
+The criteria for success were that we must:\\
+\textbf{Filter} the raw data to get a recognisable PPG waveform\\
+\textbf{Output} the raw signal and filtered signals next to each other in realtime\\
+\textbf{Implement} multiple different methods of IIR filtering\\
+\textbf{Benchmark} the speed of each Method\\
+\textbf{Unit Test} each filtering method\\
+\textbf{Accurately} calculate BPM in realtime
+
+Overall, this project was highly successful. The IIR filtering methods were implemented with extremely high accuracy to the SciPy standard, and the heartrate monitor is able to monitor heartrate within a few BPM accuracy of a Garmin wristwatch.
+
+
+\includesvg[width=\columnwidth]{ppg_snapshot_1796478327.svg}
 
 \newpage
 \onecolumn

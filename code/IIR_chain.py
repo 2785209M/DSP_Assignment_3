@@ -63,7 +63,7 @@ class IIR_chain:
         frequencyResponse = np.abs(np.fft.fft(impulseResponse))
 
         #Create a frequency axis to return for plotting
-        frequencyAxis = np.linspace(0, fs, num_samples)
+        frequencyAxis = np.linspace(0, fs, num_samples, endpoint=False)
 
         return frequencyResponse, frequencyAxis
 
@@ -115,6 +115,19 @@ if __name__ == "__main__":
     df1_fp_frequency_db = 20 * np.log10(df1_fp_frequency_data[:half] + floor)
     scipy_frequency_db = 20 * np.log10(scipy_frequency + floor)
 
+    # Error Checking vs. SciPy Reference
+    methods = {
+        "DF1":            (df1_impulse_data,    df1_frequency_data[:half],    df1_frequency_db),
+        "DF2":            (df2_impulse_data,    df2_frequency_data[:half],    df2_frequency_db),
+        "DF1_fixedpoint": (df1_fp_impulse_data, df1_fp_frequency_data[:half], df1_fp_frequency_db),
+    }
+
+    print(f"\n{'Method':<16} | {'Max Impulse Err':<16} | {'Max Freq Err (Lin)':<18} | {'Max Freq Err (dB)':<17}")
+    for name, (imp, freq_lin, freq_db) in methods.items():
+        max_imp_err = np.max(np.abs(imp - scipy_impulse_data))
+        max_freq_lin_err = np.max(np.abs(freq_lin - scipy_frequency))
+        max_freq_db_err = np.max(np.abs(freq_db - scipy_frequency_db))
+        print(f"{name:<16} | {max_imp_err:<16.3e} | {max_freq_lin_err:<18.3e} | {max_freq_db_err:<17.3e}")
     
     # 1. Impulse Response Comparison (zoomed into first 100 samples) (Magnitude in dB)
     zoom = 100
@@ -128,6 +141,8 @@ if __name__ == "__main__":
     plt.ylabel("Amplitude")
     plt.legend()
     plt.grid(True)
+    plt.xlim(-0.001, 0.02)   # set your zoomed x-range
+    plt.savefig("impulse_response_zoomed.svg", bbox_inches="tight") 
 
     # 2. Frequency Response Comparison (Magnitude in dB)
     plt.figure(figsize=(10, 4))
@@ -140,5 +155,6 @@ if __name__ == "__main__":
     plt.ylabel("Magnitude (dB)")
     plt.legend()
     plt.grid(True)
+    plt.savefig("Frequency_Response.svg", bbox_inches="tight") 
 
     plt.show()

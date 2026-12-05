@@ -10,7 +10,8 @@ class SpeedTest:
         # 1. Design the filter
         self.fs = fs
         self.fc = fc
-        fpython = fc / (fs / 2)
+        # Convert fc to array in case using pass/stop bands with several cutoffs
+        fpython = np.asarray(fc) / (fs / 2)
         self.sos = signal.butter(order, fpython, btype=bandtype, output="sos")
 
         # 2. Pre-generate a large test signal (100,000 samples = 500s of 200 Hz PPG data)

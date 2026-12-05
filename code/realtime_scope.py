@@ -5,9 +5,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from scipy import signal
-from test.IIR_form2 import IIR_form2 as iir2
-from test.IIR_chain import IIR_chain as iir_chain
-from test.heartrate_monitor import Heartrate_Monitor
+from IIR_form2 import IIR_form2 as iir2
+from IIR_chain import IIR_chain as iir_chain
+from heartrate_monitor import Heartrate_Monitor
 import time
 
 # Realtime oscilloscope at a sampling rate of 100Hz
@@ -21,10 +21,14 @@ import time
 PORT = Arduino.AUTODETECT
 # PORT = '/dev/ttyUSB0'
 
+# sampling rate: 200Hz
+samplingRate = 200
+plotBuffer = 1000
+
 # Creates a scrolling data display
 class RealtimePlotWindow:
 
-    def __init__(self, ax, axisLimits, fs = 150,  buffer_size = 2000, title="Signal", hasBPM = False):
+    def __init__(self, ax, axisLimits, fs = samplingRate,  buffer_size = plotBuffer, title="Signal", hasBPM = False):
         self.lcd_counter = 0
         self.fs = fs
         self.buffer_size = buffer_size
@@ -38,7 +42,7 @@ class RealtimePlotWindow:
         self.line, = self.ax.plot(self.time_axis, self.plotbuffer)
         # axis
         self.ax.set_ylim(axisLimits[0], axisLimits[1])
-        self.ax.set_ylabel("Amplitude (a.u.)")
+        self.ax.set_ylabel("Amplitude (0.01 = 50mV)")
         self.base_title = title
         # initialize bpm to 0
         self.current_bpm = 0
@@ -66,19 +70,22 @@ class RealtimePlotWindow:
             self.ax.set_title(f"{self.base_title} | {bpm_text}")
 
             self.lcd_counter += 1
-            if self.lcd_counter >= 5:
-                self.lcd_counter = 0
+            if self.lcd_counter == 5:
                 try:
                     row0 = f"0HR: {bpm_text:<12}"[:17]
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row0))
-
+                except Exception as e:
+                    print("LCD row0 error:", e)
+            elif self.lcd_counter >= 10:
+                self.lcd_counter = 0
+                try:
                     step = max(1, self.buffer_size // 16)
                     recent = self.plotbuffer[-self.buffer_size::step][:16]
                     levels = np.clip((recent * 100) * 7, 0, 7).astype(int)
                     row1 = "1" + "".join(str(l) for l in levels)
                     board.send_sysex(STRING_DATA, util.str_to_two_byte_iter(row1))
                 except Exception as e:
-                    print("LCD update error:", e)
+                    print("LCD row1 error:", e)
         else:
             self.ax.set_title(f"{self.base_title}")
         return self.line
@@ -91,7 +98,7 @@ class RealtimePlotWindow:
         self.ringbuffer.append(v)
 
     # saves the last n_samples (default 150 = 0.75s at 200Hz) from plotbuffer
-    def saveSegment(self, n_samples=2000, filename="ppg_template.npy"):
+    def saveSegment(self, n_samples=plotBuffer, filename="ppg_template.npy"):
         # Flush any pending ringbuffer samples first so we have the newest data
         if self.ringbuffer:
             self.plotbuffer = np.append(self.plotbuffer, self.ringbuffer)[-self.buffer_size:]
@@ -100,9 +107,6 @@ class RealtimePlotWindow:
         np.save(filename, segment)
         np.savetxt(filename.replace(".npy", ".csv"), segment, delimiter=",")
         print(f"Saved {len(segment)} samples to {filename} and .csv")
-
-# sampling rate: 200Hz
-samplingRate = 1000
 
 # Create an instance of an animated scrolling window
 fig, axes = plt.subplots(3, 1, figsize=(10,  6), sharex = True)
@@ -126,9 +130,9 @@ ani = animation.FuncAnimation(fig, update_all, interval=100, cache_frame_data=Fa
 def onKeyPress(event):
     if event.key == "r":
         # Save raw PPG samples
-        realtimePlotWindow.saveSegment(n_samples=2000, filename=f"raw_ppg_{samplingRate}.npy")
+        realtimePlotWindow.saveSegment(n_samples=1000, filename=f"raw_ppg_{samplingRate}.npy")
     if event.key == "p":
-        filename = f"ppg_snapshot_{int(time.time())}.png"
+        filename = f"ppg_snapshot_{int(time.time())}.svg"
         fig.savefig(filename, dpi=300, bbox_inches="tight")
         print(f"Saved plot snapshot to {filename}")
     if event.key == "s":
