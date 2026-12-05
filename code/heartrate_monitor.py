@@ -1,5 +1,5 @@
 class Heartrate_Monitor:
-    def __init__(self, fs, window_size = 5, min_peak_height = 0.005, reset_time = 3):
+    def __init__(self, fs, window_size = 5, min_peak_height = 0.001, reset_time = 3):
         self.p0 = 0
         self.p1 = 0
         self.p2 = 0

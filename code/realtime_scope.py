@@ -20,7 +20,7 @@ import time
 # see LICENSE file.
 
 PORT = Arduino.AUTODETECT
-# PORT = '/dev/ttyUSB0'
+#PORT = '/dev/ttyUSB0'
 
 # sampling rate: 200Hz
 samplingRate = 200
