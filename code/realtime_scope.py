@@ -182,24 +182,33 @@ LowPassFilter = iir_chain(lowpassFilterStructures)
 monitor = Heartrate_Monitor(fs)
 
 # called for every new sample which has arrived from the Arduino
+Q = 29  # match whatever Q your fixed-point filters use
+SCALE = 1 << Q
+
 def callBack(data):
     t0 = time.perf_counter()
-    run_data = [int(round(x * (1 << filter.Q))) for x in data]
 
-    # send the sample to the plotwindow
+    # Raw float sample to plot window
     realtimePlotWindow.addData(data)
-    # add any filtering here:
+
+    # Convert single float sample to fixed-point integer
+    run_data = int(round(data * SCALE))
+
+    # Bandpass filter (stays fixed-point)
     run_data = BandPassFilter.filter(run_data)
-    realtimePlotWindowFiltered.addData(run_data >> filter.Q)
+    realtimePlotWindowFiltered.addData(run_data / SCALE)
 
+    # Lowpass filter (stays fixed-point)
     run_data = LowPassFilter.filter(run_data)
-    realtimePlotWindowheartrate.addData(run_data >> filter.Q)
+    hr_float = run_data / SCALE
+    realtimePlotWindowheartrate.addData(hr_float)
 
-    heartrate = monitor.getHeartrate(run_data >> filter.Q)
+    # Heartrate detection
+    heartrate = monitor.getHeartrate(hr_float)
     realtimePlotWindowheartrate.setBpm(heartrate)
 
-    t = (time.perf_counter() - t0)
-    if t > 1/fs:
+    t = time.perf_counter() - t0
+    if t > 1 / fs:
         print("Callback routine is running slower than sampling interval")
 
 # Get the Ardunio board.
