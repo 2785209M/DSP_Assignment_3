@@ -52,8 +52,8 @@ input signal is shown below:
 It is well documented that the frequency spectrum of a PPG signal is roughly 0.5 to 7Hz.
 Looking at the frequency spectrum of the input signal, we can see a large spike at 0Hz which corresponds to the DC offset in our signal. It can be seen that
 it is bigger than our PPG signal by an order of magnitude of about 100. This is as expected from our 5V supply compared to the variable signal of about 40mv
-that we read from the realtime scope. As well as the DC, there is a spike at 50Hz which is the UK mains noise, another spike at 100Hz which could be an 
-artifact from the power supply, and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the 0 to 1Hz range of the signal 
+that we read from the realtime scope. As well as the DC, there is a spike at 50Hz which is the UK mains noise, another spike at 100Hz (sometimes present
+depending on the power supply used and so was likely an artifact of power supply switching) and some noise in the 10 to 20Hz region. Additionally, there will be low frequency drift in the 0 to 1Hz range of the signal 
 but this is not shown in the spectrum because it was calculated from a dataset of only 3 heartbeats. We will therefore use a bandpass filter with a range of 0.5 to 7Hz 
 to remove all of the unwanted frequencies in a single filter.
 
@@ -209,6 +209,12 @@ Overall, this project was highly successful. The IIR filtering methods were impl
 
 
 \includesvg[width=\columnwidth]{ppg_snapshot.svg}
+
+\includesvg[width=0.5\columnwidth]{analysis_frequency_spectrum.svg}
+\includesvg[width=0.5\columnwidth]{analysis_frequency_spectrum_filtered.svg}
+
+Looking at the frequency spectrum of our raw and filtered signal, it can be seen that the filter has effectively removed DC offset and 50Hz mains noise.
+
 
 \newpage
 \onecolumn
