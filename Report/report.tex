@@ -59,7 +59,7 @@ to remove all of the unwanted frequencies in a single filter.
 \section{Generating the IIR Coefficients}
 The IIR coefficients will be generated using python's high level design command 'butter' for a Butterworth filter. 
 The Butterworth filter is used because it gives us a flat passband which doesn't distort any of the PPG. Additionally it has a smooth roll off with an
-easily adjustable steepness where each order adds -20dB/decade to the roll off. A 2nd order filter (4th order if bandpass or bandstop) was selected because the roll off is adequately steep for
+easily adjustable steepness where each order adds -20dB/decade to the roll off. A 2nd order filter was selected because the roll off is adequately steep for
 this purpose. A higher order filter would therefore be adding extra processing time and signal delay for a very minor improvement to the frequency response.
 
 The filter cutoffs 0.5 and 7 first need to be normalised to Nyquist of the sampling frequency before being passed to the 'butter' function. This is done
