@@ -1,9 +1,9 @@
-PWD /home/james/DSP/dsp_assignment_3/Report
+PWD /home/ewan/Documents/DSP/DSP_Assignment_3/Report
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/james/DSP/dsp_assignment_3/Report/report.tex
+INPUT /home/ewan/Documents/DSP/DSP_Assignment_3/Report/report.tex
 OUTPUT report.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
@@ -245,6 +245,8 @@ INPUT ./frequencySpectrum.svg
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrum_svg-tex.pdf_tex
@@ -259,6 +261,8 @@ INPUT ./frequencySpectrumZoomed.svg
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
+INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf
 INPUT ./svg-inkscape/frequencySpectrumZoomed_svg-tex.pdf_tex
@@ -485,7 +489,7 @@ INPUT _minted-report/8501A3402CD2C07F09BC4A07CE06106BF73D778D6577DD371281B401984
 INPUT report.aux
 INPUT ./report.pyg
 INPUT ./report.pyg
-INPUT /home/james/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/tctt0800.600pk
+INPUT /home/ewan/.texlive2025/texmf-var/fonts/pk/ljfour/jknappen/ec/tctt0800.600pk
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb
 INPUT /usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cmextra/cmex8.pfb
