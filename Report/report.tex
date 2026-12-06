@@ -388,14 +388,17 @@ class SpeedTest:
 
             t0 = time.perf_counter()
             if is_fp:
-                run_samples = [int(round(x * (1 << self.Q))) for x in samples]
+                samples = [int(round(x * (1 << self.Q))) for x in samples]
+                for x in samples:
+                    val = x
+                    for f in stages:
+                        val = f.filter(val)
             else:
-                run_samples = samples
-
-            for x in run_samples:
-                val = x
-                for f in stages:
-                    val = f.filter(val)
+                for x in samples:
+                    val = x
+                    for f in stages:
+                        val = f.filter(val)
+            
             t1 = time.perf_counter()
             times.append(t1 - t0)
 

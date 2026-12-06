@@ -1,9 +1,9 @@
-PWD /home/james/DSP/dsp_assignment_3/Report
+PWD /mnt/c/Users/james/Documents/DSP/Assignment_3/Report
 INPUT /etc/texmf/web2c/texmf.cnf
 INPUT /usr/share/texmf/web2c/texmf.cnf
 INPUT /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 INPUT /var/lib/texmf/web2c/pdftex/pdflatex.fmt
-INPUT /home/james/DSP/dsp_assignment_3/Report/report.tex
+INPUT /mnt/c/Users/james/Documents/DSP/Assignment_3/Report/report.tex
 OUTPUT report.log
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
 INPUT /usr/share/texlive/texmf-dist/tex/latex/extsizes/extarticle.cls
@@ -190,8 +190,6 @@ INPUT ./PPG_circuit.drawio.svg
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
-INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
-INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/PPG_circuit.drawio_svg-tex.pdf_tex
@@ -227,8 +225,6 @@ INPUT ./filtered_ppg_annotated.svg
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
-INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
-INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf
 INPUT ./svg-inkscape/filtered_ppg_annotated_svg-tex.pdf_tex
@@ -276,8 +272,6 @@ INPUT ./UML.drawio.svg
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
-INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
-INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf
 INPUT ./svg-inkscape/UML.drawio_svg-tex.pdf_tex
