@@ -33,14 +33,17 @@
 
             \PYG{n}{t0} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
             \PYG{k}{if} \PYG{n}{is\PYGZus{}fp}\PYG{p}{:}
-                \PYG{n}{run\PYGZus{}samples} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{x} \PYG{o}{*} \PYG{p}{(}\PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{Q}\PYG{p}{)))} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{samples}\PYG{p}{]}
+                \PYG{n}{samples} \PYG{o}{=} \PYG{p}{[}\PYG{n+nb}{int}\PYG{p}{(}\PYG{n+nb}{round}\PYG{p}{(}\PYG{n}{x} \PYG{o}{*} \PYG{p}{(}\PYG{l+m+mi}{1} \PYG{o}{\PYGZlt{}\PYGZlt{}} \PYG{n+nb+bp}{self}\PYG{o}{.}\PYG{n}{Q}\PYG{p}{)))} \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{samples}\PYG{p}{]}
+                \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{samples}\PYG{p}{:}
+                    \PYG{n}{val} \PYG{o}{=} \PYG{n}{x}
+                    \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n}{stages}\PYG{p}{:}
+                        \PYG{n}{val} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{val}\PYG{p}{)}
             \PYG{k}{else}\PYG{p}{:}
-                \PYG{n}{run\PYGZus{}samples} \PYG{o}{=} \PYG{n}{samples}
+                \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{samples}\PYG{p}{:}
+                    \PYG{n}{val} \PYG{o}{=} \PYG{n}{x}
+                    \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n}{stages}\PYG{p}{:}
+                        \PYG{n}{val} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{val}\PYG{p}{)}
 
-            \PYG{k}{for} \PYG{n}{x} \PYG{o+ow}{in} \PYG{n}{run\PYGZus{}samples}\PYG{p}{:}
-                \PYG{n}{val} \PYG{o}{=} \PYG{n}{x}
-                \PYG{k}{for} \PYG{n}{f} \PYG{o+ow}{in} \PYG{n}{stages}\PYG{p}{:}
-                    \PYG{n}{val} \PYG{o}{=} \PYG{n}{f}\PYG{o}{.}\PYG{n}{filter}\PYG{p}{(}\PYG{n}{val}\PYG{p}{)}
             \PYG{n}{t1} \PYG{o}{=} \PYG{n}{time}\PYG{o}{.}\PYG{n}{perf\PYGZus{}counter}\PYG{p}{()}
             \PYG{n}{times}\PYG{o}{.}\PYG{n}{append}\PYG{p}{(}\PYG{n}{t1} \PYG{o}{\PYGZhy{}} \PYG{n}{t0}\PYG{p}{)}
 
